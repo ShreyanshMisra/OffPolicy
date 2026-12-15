@@ -22,17 +22,18 @@ def test_healthz(client: TestClient) -> None:
 
 
 @pytest.mark.parametrize(
-    ("method", "path", "task"),
+    ("method", "path", "check"),
     [
-        ("post", "/api/demo/start", "T24"),
-        ("get", "/api/audit/verify", "T02"),
-        ("get", "/api/policies", "T22"),
+        ("post", "/api/demo/start", lambda body: "sessionId" in body),
+        ("get", "/api/audit/verify", lambda body: body["ok"] is True and "headHash" in body),
+        ("get", "/api/policies", lambda body: isinstance(body, list) and len(body) >= 1),
     ],
 )
-def test_planned_routes_return_501_with_task(client: TestClient, method: str, path: str, task: str) -> None:
+def test_previously_planned_routes_are_live(client: TestClient, method: str, path: str, check) -> None:
+    # T22: every planned route is wired to the live engines — no 501s remain.
     r = getattr(client, method)(path)
-    assert r.status_code == 501
-    assert r.json()["detail"] == {"error": "not_implemented", "task": task}
+    assert r.status_code == 200, r.text
+    assert check(r.json())
 
 
 def test_implemented_hitl_pending_returns_200(client: TestClient) -> None:

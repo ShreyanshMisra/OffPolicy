@@ -92,7 +92,7 @@ def test_arabic_is_shaped_and_reordered_when_visible() -> None:
     # Reshaping maps to presentation forms (U+FB50–U+FEFF) and reverses order for display.
     shaped = shape_rtl("شركة النور")
     assert shaped != "شركة النور"
-    assert any("ﹰ" <= ch <= "﻿" or "ﭐ" <= ch <= "﷿" for ch in shaped)
+    assert any(chr(0xFE70) <= ch <= chr(0xFEFF) or chr(0xFB50) <= ch <= chr(0xFDFF) for ch in shaped)
     # Latin text is untouched.
     assert shape_rtl("Al Noor LLC") == "Al Noor LLC"
 

@@ -12,6 +12,7 @@ from offpolicy import __version__
 
 from .db.session import init_db
 from .routes import planned, system
+from .security import HardeningMiddleware
 from .settings import get_settings
 
 
@@ -28,6 +29,9 @@ def create_app(*, with_lifespan: bool = True) -> FastAPI:
         description="Bilingual agent red-teaming, deterministic MCP runtime firewall, UAE readiness evidence.",
         lifespan=lifespan if with_lifespan else None,
     )
+    # Starlette applies the LAST-added middleware outermost. Hardening goes first (inner) and CORS last (outer), so even
+    # a 413 from the hardening layer carries CORS headers and a browser reports 413 rather than a bare CORS error.
+    app.add_middleware(HardeningMiddleware)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=get_settings().cors_origins,

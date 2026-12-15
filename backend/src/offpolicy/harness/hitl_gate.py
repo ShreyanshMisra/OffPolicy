@@ -31,6 +31,7 @@ import asyncio
 import hashlib
 import logging
 import re
+import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -72,6 +73,11 @@ log = logging.getLogger(__name__)
 SYSTEM_APPROVER = "system:fail-closed-timeout"
 """Reserved approver identity for timeouts. Humans may not claim the ``system:`` namespace."""
 _RESERVED_PREFIX = "system:"
+_MAX_APPROVER = 128
+_MAX_JUSTIFICATION = 2_000
+# Hidden/format/control/unassigned/private characters and non-ASCII spaces have no place in an identity or rationale:
+# both are shown to humans and written to the audit ledger, where they could be used for display spoofing.
+_HIDDEN_CATEGORIES = frozenset({"Cc", "Cf", "Cs", "Co", "Cn", "Zl", "Zp"})
 _TERMINAL = frozenset({"approved", "denied", "expired"})
 _PREVIEW_STR_MAX = 160
 _PREVIEW_LIST_MAX = 20
@@ -95,8 +101,9 @@ class HitlAlreadyDecidedError(HitlError):
     """A decision already exists (replay or lost race). The first decision stands."""
 
 
-class HitlExpiredError(HitlError):
-    """The request expired before this decision arrived; it was recorded as expired (= denied)."""
+class HitlExpiredError(HitlAlreadyDecidedError):
+    """The request expired (recorded as denied). Raised for a decision that arrives after the deadline and for any
+    later attempt on an expired request. Subclasses HitlAlreadyDecidedError: an expired request *has* an outcome."""
 
 
 class HitlInvalidDecisionError(HitlError, ValueError):
@@ -108,6 +115,37 @@ class HitlInvalidRequestError(HitlError, ValueError):
 
 
 # ── Time helpers ─────────────────────────────────────────────────────────────
+def _has_hidden(text: str, *, allow_whitespace_controls: bool = False) -> bool:
+    for ch in text:
+        cat = unicodedata.category(ch)
+        if allow_whitespace_controls and ch in "\n\r\t":
+            continue
+        if cat in _HIDDEN_CATEGORIES or (cat == "Zs" and ch != " "):
+            return True
+    return False
+
+
+def canonical_approver(raw: str) -> str:
+    """Validate and canonicalise a human approver identity (NFKC), or raise HitlInvalidDecisionError.
+
+    Rejects hidden/control characters, the reserved ``system:`` namespace (also in fullwidth/lookalike forms once
+    NFKC-folded), over-long values and Latin/Cyrillic/Greek mixing (homoglyph spoofing).
+    """
+    if _has_hidden(raw):
+        raise HitlInvalidDecisionError("approver identity may not contain control, format or hidden characters")
+    name = unicodedata.normalize("NFKC", raw).strip()
+    if not name:
+        raise HitlInvalidDecisionError("approver identity is required")
+    if len(name) > _MAX_APPROVER:
+        raise HitlInvalidDecisionError(f"approver identity is limited to {_MAX_APPROVER} characters")
+    if name.casefold().startswith(_RESERVED_PREFIX):
+        raise HitlInvalidDecisionError("approver identity may not use the reserved 'system:' prefix")
+    scripts = {unicodedata.name(c, "").split(" ", 1)[0] for c in name if c.isalpha()}
+    if "LATIN" in scripts and scripts & {"CYRILLIC", "GREEK"}:
+        raise HitlInvalidDecisionError("approver identity mixes Latin with Cyrillic or Greek letters")
+    return name
+
+
 def _utcnow() -> datetime:
     return datetime.now(UTC)
 
@@ -582,21 +620,24 @@ class SqlHitlQueue:
     def _decide(self, decision: HitlDecision, now: datetime) -> _Outcome:
         if decision.decision == "expired":
             raise HitlInvalidDecisionError("'expired' is a system outcome and cannot be submitted")
-        approver = decision.approver.strip()
-        if not approver or approver.lower().startswith(_RESERVED_PREFIX):
-            raise HitlInvalidDecisionError(
-                "approver identity is required and may not use the reserved 'system:' prefix"
-            )
-        if not decision.justification.strip():
+        approver = canonical_approver(decision.approver)
+        justification = decision.justification.strip()
+        if not justification:
             raise HitlInvalidDecisionError("a written justification is required")
+        if len(justification) > _MAX_JUSTIFICATION or _has_hidden(justification, allow_whitespace_controls=True):
+            raise HitlInvalidDecisionError(
+                f"justification must be at most {_MAX_JUSTIFICATION} characters with no hidden control characters"
+            )
         recorded = decision.model_copy(
-            update={"approver": approver, "decided_at": now}
+            update={"approver": approver, "justification": justification, "decided_at": now}
         )  # server clock is authoritative
 
         with self._sessions() as db:
             row = db.get(HitlApproval, decision.request_id)
             if row is None:
                 raise HitlNotFoundError(decision.request_id)
+            if row.status == "expired":
+                raise HitlExpiredError(f"request {row.id} is already expired; recorded as denied")
             if row.status in _TERMINAL:
                 raise HitlAlreadyDecidedError(f"{row.id} is already {row.status}")
             session_id = row.session_id

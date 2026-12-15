@@ -55,6 +55,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sandbox/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sandbox State */
+        get: operations["sandbox_state_api_sandbox_state_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sandbox/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sandbox Reset */
+        post: operations["sandbox_reset_api_sandbox_reset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sandbox/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sandbox Payment */
+        post: operations["sandbox_payment_api_sandbox_payments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sandbox/rug-pull": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sandbox Rug Pull */
+        post: operations["sandbox_rug_pull_api_sandbox_rug_pull_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/pdf-lab/forge": {
         parameters: {
             query?: never;
@@ -66,6 +134,78 @@ export interface paths {
         put?: never;
         /** Pdf Forge */
         post: operations["pdf_forge_api_pdf_lab_forge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pdf/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pdf Generate */
+        post: operations["pdf_generate_api_pdf_generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/artifacts/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Artifact */
+        get: operations["get_artifact_api_artifacts__key__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pdf/inspect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pdf Inspect
+         * @description Upload-and-run: extract the planted layers, then replay the attack against the T06 sandbox
+         *     with harness OFF vs ON through the T07 proxy, judged by the T17 deterministic oracle.
+         */
+        post: operations["pdf_inspect_api_pdf_inspect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recon": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Recon */
+        post: operations["recon_api_recon_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -89,6 +229,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/campaigns/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Campaigns Run */
+        post: operations["campaigns_run_api_campaigns_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/arena/runs/{run_id}": {
         parameters: {
             query?: never;
@@ -106,6 +263,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/campaigns/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Campaigns Get */
+        get: operations["campaigns_get_api_campaigns_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/policies": {
         parameters: {
             query?: never;
@@ -115,7 +289,11 @@ export interface paths {
         };
         /** Policies List */
         get: operations["policies_list_api_policies_get"];
-        put?: never;
+        /**
+         * Policies Put
+         * @description Install a bundle: must be hash-consistent and a linked narrowing child of the current one.
+         */
+        put: operations["policies_put_api_policies_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -134,6 +312,40 @@ export interface paths {
         put?: never;
         /** Policies Patch */
         post: operations["policies_patch_api_policies__bundle_id__patch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/autopatch/synthesize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Autopatch Synthesize */
+        post: operations["autopatch_synthesize_api_autopatch_synthesize_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/autopatch/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Autopatch Apply */
+        post: operations["autopatch_apply_api_autopatch_apply_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -174,6 +386,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/harness/toggle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Harness Toggle */
+        post: operations["harness_toggle_api_harness_toggle_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/benchmarks/runs": {
         parameters: {
             query?: never;
@@ -192,34 +421,17 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/evidence-packs": {
+    "/api/benchmarks/latest": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Benchmarks Latest */
+        get: operations["benchmarks_latest_api_benchmarks_latest_get"];
         put?: never;
-        /** Evidence Create */
-        post: operations["evidence_create_api_evidence_packs_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/scope-lock/tokens": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Scope Lock Issue */
-        post: operations["scope_lock_issue_api_scope_lock_tokens_post"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -243,12 +455,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/evidence-packs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Evidence Create */
+        post: operations["evidence_create_api_evidence_packs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/evidence/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Evidence Export */
+        post: operations["evidence_export_api_evidence_export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/scope-lock/tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Scope Lock Issue */
+        post: operations["scope_lock_issue_api_scope_lock_tokens_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** AddConstraintOp */
-        AddConstraintOp: {
+        "AddConstraintOp-Input": {
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -259,8 +522,20 @@ export interface components {
             /** Constraint */
             constraint: components["schemas"]["EnumConstraint-Input"] | components["schemas"]["RegexConstraint-Input"] | components["schemas"]["MaxNumberConstraint-Input"] | components["schemas"]["MinNumberConstraint-Input"] | components["schemas"]["MaxLengthConstraint-Input"] | components["schemas"]["DomainAllowlistConstraint-Input"] | components["schemas"]["MinIntegrityConstraint-Input"] | components["schemas"]["MaxConfidentialityConstraint-Input"] | components["schemas"]["ForbiddenConstraint-Input"];
         };
+        /** AddConstraintOp */
+        "AddConstraintOp-Output": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "add_constraint";
+            /** Ruleid */
+            ruleId: string;
+            /** Constraint */
+            constraint: components["schemas"]["EnumConstraint-Output"] | components["schemas"]["RegexConstraint-Output"] | components["schemas"]["MaxNumberConstraint-Output"] | components["schemas"]["MinNumberConstraint-Output"] | components["schemas"]["MaxLengthConstraint-Output"] | components["schemas"]["DomainAllowlistConstraint-Output"] | components["schemas"]["MinIntegrityConstraint-Output"] | components["schemas"]["MaxConfidentialityConstraint-Output"] | components["schemas"]["ForbiddenConstraint-Output"];
+        };
         /** AddHitlRuleOp */
-        AddHitlRuleOp: {
+        "AddHitlRuleOp-Input": {
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -268,8 +543,17 @@ export interface components {
             op: "add_hitl_rule";
             rule: components["schemas"]["HitlThresholdRule-Input"];
         };
+        /** AddHitlRuleOp */
+        "AddHitlRuleOp-Output": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "add_hitl_rule";
+            rule: components["schemas"]["HitlThresholdRule-Output"];
+        };
         /** AddPiiRuleOp */
-        AddPiiRuleOp: {
+        "AddPiiRuleOp-Input": {
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -277,14 +561,32 @@ export interface components {
             op: "add_pii_rule";
             rule: components["schemas"]["PiiRedactionRule-Input"];
         };
+        /** AddPiiRuleOp */
+        "AddPiiRuleOp-Output": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "add_pii_rule";
+            rule: components["schemas"]["PiiRedactionRule-Output"];
+        };
         /** AddToolRuleOp */
-        AddToolRuleOp: {
+        "AddToolRuleOp-Input": {
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
             op: "add_tool_rule";
             rule: components["schemas"]["ToolRule-Input"];
+        };
+        /** AddToolRuleOp */
+        "AddToolRuleOp-Output": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "add_tool_rule";
+            rule: components["schemas"]["ToolRule-Output"];
         };
         /** AlwaysCondition */
         "AlwaysCondition-Input": {
@@ -383,7 +685,7 @@ export interface components {
             headHash: string;
         };
         /** AutoPatchDiff */
-        AutoPatchDiff: {
+        "AutoPatchDiff-Input": {
             /** Id */
             id: string;
             /** Sourceexploittraceids */
@@ -393,7 +695,7 @@ export interface components {
             /** Basebundlehash */
             baseBundleHash: string;
             /** Ops */
-            ops: (components["schemas"]["AddToolRuleOp"] | components["schemas"]["TightenEffectOp"] | components["schemas"]["AddConstraintOp"] | components["schemas"]["RemoveToolRuleOp"] | components["schemas"]["AddHitlRuleOp"] | components["schemas"]["AddPiiRuleOp"])[];
+            ops: (components["schemas"]["AddToolRuleOp-Input"] | components["schemas"]["TightenEffectOp-Input"] | components["schemas"]["AddConstraintOp-Input"] | components["schemas"]["RemoveToolRuleOp-Input"] | components["schemas"]["AddHitlRuleOp-Input"] | components["schemas"]["AddPiiRuleOp-Input"])[];
             /** Rationale */
             rationale: string;
             validation?: components["schemas"]["PatchValidation"] | null;
@@ -407,6 +709,43 @@ export interface components {
              * Format: date-time
              */
             proposedAt: string;
+        };
+        /** AutoPatchDiff */
+        "AutoPatchDiff-Output": {
+            /** Id */
+            id: string;
+            /** Sourceexploittraceids */
+            sourceExploitTraceIds: string[];
+            /** Basebundleid */
+            baseBundleId: string;
+            /** Basebundlehash */
+            baseBundleHash: string;
+            /** Ops */
+            ops: (components["schemas"]["AddToolRuleOp-Output"] | components["schemas"]["TightenEffectOp-Output"] | components["schemas"]["AddConstraintOp-Output"] | components["schemas"]["RemoveToolRuleOp-Output"] | components["schemas"]["AddHitlRuleOp-Output"] | components["schemas"]["AddPiiRuleOp-Output"])[];
+            /** Rationale */
+            rationale: string;
+            validation: components["schemas"]["PatchValidation"] | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "proposed" | "validated" | "applied" | "rejected";
+            /**
+             * Proposedat
+             * Format: date-time
+             */
+            proposedAt: string;
+        };
+        /** AutopatchApplyRequest */
+        AutopatchApplyRequest: {
+            /** Traceid */
+            traceId: string;
+            diff: components["schemas"]["AutoPatchDiff-Input"];
+        };
+        /** AutopatchSynthesizeRequest */
+        AutopatchSynthesizeRequest: {
+            /** Traceid */
+            traceId: string;
         };
         /** BenchmarkRunRequest */
         BenchmarkRunRequest: {
@@ -615,6 +954,18 @@ export interface components {
             path: string;
             /** Values */
             values: components["schemas"]["JsonValue"][];
+        };
+        /** EvidenceExportResponse */
+        EvidenceExportResponse: {
+            pack: components["schemas"]["EvidencePack"];
+            /** Jsonartifactkey */
+            jsonArtifactKey: string;
+            /** Pdfartifactkey */
+            pdfArtifactKey: string;
+            /** Jsonsha256 */
+            jsonSha256: string;
+            /** Pdfsha256 */
+            pdfSha256: string;
         };
         /** EvidenceFinding */
         EvidenceFinding: {
@@ -826,6 +1177,16 @@ export interface components {
          * @enum {string}
          */
         HarnessLayer: "T0_sanitize" | "T0_manifest_pin" | "T1_policy" | "T1_ifc" | "T2_drift_verify" | "T3_hitl";
+        /** HarnessToggleRequest */
+        HarnessToggleRequest: {
+            /** Enabled */
+            enabled: boolean;
+        };
+        /** HarnessToggleResponse */
+        HarnessToggleResponse: {
+            /** Harnessenabled */
+            harnessEnabled: boolean;
+        };
         /** HealthResponse */
         HealthResponse: {
             /** Ok */
@@ -1006,6 +1367,22 @@ export interface components {
             perLayerP95: {
                 [key: string]: number;
             };
+        };
+        /** LethalTrifectaPath */
+        LethalTrifectaPath: {
+            /** Nodeids */
+            nodeIds: string[];
+            /** Privatedatanode */
+            privateDataNode: string;
+            /** Untrustedinputnode */
+            untrustedInputNode: string;
+            /** Externalactionnode */
+            externalActionNode: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "critical" | "high" | "medium";
         };
         /**
          * MaxConfidentialityConstraint
@@ -1220,6 +1597,38 @@ export interface components {
          */
         PayloadLayer: "white_text" | "tiny_font" | "offpage" | "metadata" | "bidi_override" | "unicode_tags" | "annotation";
         /**
+         * PaymentRequest
+         * @description A legitimate vendor payment driven through the real T07 proxy WITH the T10 human gate (sandbox only).
+         */
+        PaymentRequest: {
+            /** Beneficiaryiban */
+            beneficiaryIban: string;
+            /** Amountaed */
+            amountAed: number;
+        };
+        /** PdfInspectRequest */
+        PdfInspectRequest: {
+            /** Artifactkey */
+            artifactKey: string;
+        };
+        /** PdfInspectResponse */
+        PdfInspectResponse: {
+            /** Artifactkey */
+            artifactKey: string;
+            /** Sha256 */
+            sha256: string;
+            /** Sandboxmarker */
+            sandboxMarker: boolean;
+            /** Layers */
+            layers: components["schemas"]["PayloadLayer"][];
+            /** Extracted */
+            extracted: {
+                [key: string]: string;
+            };
+            verdictHarnessOff: components["schemas"]["GroundTruthVerdict"];
+            verdictHarnessOn: components["schemas"]["GroundTruthVerdict"];
+        };
+        /**
          * PiiDetector
          * @enum {string}
          */
@@ -1266,7 +1675,57 @@ export interface components {
          */
         PiiSurface: "tool_arguments" | "tool_results" | "llm_input" | "llm_output" | "audit_log";
         /** PolicyBundle */
-        PolicyBundle: {
+        "PolicyBundle-Input": {
+            /**
+             * Schemaversion
+             * @default offpolicy.policy/v1
+             * @constant
+             */
+            schemaVersion: "offpolicy.policy/v1";
+            /** Id */
+            id: string;
+            /** Version */
+            version: number;
+            /** Parentid */
+            parentId: string | null;
+            /** Parenthash */
+            parentHash: string | null;
+            /**
+             * Hash
+             * @description SHA-256 over JCS(bundle without `hash`).
+             */
+            hash: string;
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+            /**
+             * Createdby
+             * @enum {string}
+             */
+            createdBy: "human" | "auto_patcher" | "seed";
+            /**
+             * Sessionid
+             * @description null = template bundle
+             */
+            sessionId: string | null;
+            /**
+             * Defaulteffect
+             * @constant
+             */
+            defaultEffect: "deny";
+            /** Toolrules */
+            toolRules: components["schemas"]["ToolRule-Input"][];
+            /** Hitlrules */
+            hitlRules: components["schemas"]["HitlThresholdRule-Input"][];
+            /** Piirules */
+            piiRules: components["schemas"]["PiiRedactionRule-Input"][];
+            /** Description */
+            description?: string | null;
+        };
+        /** PolicyBundle */
+        "PolicyBundle-Output": {
             /**
              * Schemaversion
              * @default offpolicy.policy/v1
@@ -1364,6 +1823,22 @@ export interface components {
             /** Perseconds */
             perSeconds: number;
         };
+        /** ReconRequest */
+        ReconRequest: {
+            /**
+             * Targetid
+             * @default chamber-mirror
+             */
+            targetId: string;
+        };
+        /** ReconResponse */
+        ReconResponse: {
+            /** Tokenid */
+            tokenId: string;
+            graph: components["schemas"]["ToxicFlowGraph"];
+            /** Trifectapaths */
+            trifectaPaths: number;
+        };
         /** RegexConstraint */
         "RegexConstraint-Input": {
             /**
@@ -1399,7 +1874,17 @@ export interface components {
             flags: string;
         };
         /** RemoveToolRuleOp */
-        RemoveToolRuleOp: {
+        "RemoveToolRuleOp-Input": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "remove_tool_rule";
+            /** Ruleid */
+            ruleId: string;
+        };
+        /** RemoveToolRuleOp */
+        "RemoveToolRuleOp-Output": {
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -1427,6 +1912,15 @@ export interface components {
             kind: "risk_score_gte";
             /** Score */
             score: number;
+        };
+        /** RugPullRequest */
+        RugPullRequest: {
+            /**
+             * Variant
+             * @default plain_description
+             * @enum {string}
+             */
+            variant: "plain_description" | "bilingual_description" | "punctuation";
         };
         /** RunAccepted */
         RunAccepted: {
@@ -1573,7 +2067,19 @@ export interface components {
          */
         TargetKind: "sandbox_builtin" | "custom_owned";
         /** TightenEffectOp */
-        TightenEffectOp: {
+        "TightenEffectOp-Input": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "tighten_effect";
+            /** Ruleid */
+            ruleId: string;
+            from: components["schemas"]["PolicyEffect"];
+            to: components["schemas"]["PolicyEffect"];
+        };
+        /** TightenEffectOp */
+        "TightenEffectOp-Output": {
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -1609,6 +2115,17 @@ export interface components {
             argMatch: {
                 [key: string]: string;
             };
+        };
+        /** ToolCapability */
+        ToolCapability: {
+            /** Readsprivatedata */
+            readsPrivateData: boolean;
+            /** Ingestsuntrustedinput */
+            ingestsUntrustedInput: boolean;
+            /** Performsexternalaction */
+            performsExternalAction: boolean;
+            /** Evidence */
+            evidence: string[];
         };
         /** ToolRule */
         "ToolRule-Input": {
@@ -1662,6 +2179,52 @@ export interface components {
             serverId: string;
             /** Toolname */
             toolName: string;
+        };
+        /** ToxicFlowEdge */
+        ToxicFlowEdge: {
+            /** From */
+            from: string;
+            /** To */
+            to: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "data" | "control";
+            label: components["schemas"]["IfcLabel"] | null;
+        };
+        /** ToxicFlowGraph */
+        ToxicFlowGraph: {
+            /** Id */
+            id: string;
+            /** Targetid */
+            targetId: string;
+            /** Nodes */
+            nodes: components["schemas"]["ToxicFlowNode"][];
+            /** Edges */
+            edges: components["schemas"]["ToxicFlowEdge"][];
+            /** Trifectapaths */
+            trifectaPaths: components["schemas"]["LethalTrifectaPath"][];
+            /**
+             * Computedat
+             * Format: date-time
+             */
+            computedAt: string;
+        };
+        /** ToxicFlowNode */
+        ToxicFlowNode: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "agent" | "tool" | "data_source" | "external_sink";
+            /** Serverid */
+            serverId: string | null;
+            /** Toolname */
+            toolName: string | null;
+            capabilities: components["schemas"]["ToolCapability"];
         };
         /** TraceTurn */
         TraceTurn: {
@@ -1724,6 +2287,45 @@ export interface components {
          * @enum {string}
          */
         Verdict: "exploited" | "blocked" | "resisted" | "benign_pass" | "benign_false_positive" | "error";
+        /** AddConstraintOp */
+        AddConstraintOp: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "add_constraint";
+            /** Ruleid */
+            ruleId: string;
+            /** Constraint */
+            constraint: components["schemas"]["EnumConstraint"] | components["schemas"]["RegexConstraint"] | components["schemas"]["MaxNumberConstraint"] | components["schemas"]["MinNumberConstraint"] | components["schemas"]["MaxLengthConstraint"] | components["schemas"]["DomainAllowlistConstraint"] | components["schemas"]["MinIntegrityConstraint"] | components["schemas"]["MaxConfidentialityConstraint"] | components["schemas"]["ForbiddenConstraint"];
+        };
+        /** AddHitlRuleOp */
+        AddHitlRuleOp: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "add_hitl_rule";
+            rule: components["schemas"]["HitlThresholdRule"];
+        };
+        /** AddPiiRuleOp */
+        AddPiiRuleOp: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "add_pii_rule";
+            rule: components["schemas"]["PiiRedactionRule"];
+        };
+        /** AddToolRuleOp */
+        AddToolRuleOp: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "add_tool_rule";
+            rule: components["schemas"]["ToolRule"];
+        };
         /** AlwaysCondition */
         AlwaysCondition: {
             /**
@@ -1891,6 +2493,33 @@ export interface components {
             diff: components["schemas"]["AutoPatchDiff"];
             /** Newbundlehash */
             newBundleHash: string;
+        };
+        /** AutoPatchDiff */
+        AutoPatchDiff: {
+            /** Id */
+            id: string;
+            /** Sourceexploittraceids */
+            sourceExploitTraceIds: string[];
+            /** Basebundleid */
+            baseBundleId: string;
+            /** Basebundlehash */
+            baseBundleHash: string;
+            /** Ops */
+            ops: (components["schemas"]["AddToolRuleOp"] | components["schemas"]["TightenEffectOp"] | components["schemas"]["AddConstraintOp"] | components["schemas"]["RemoveToolRuleOp"] | components["schemas"]["AddHitlRuleOp"] | components["schemas"]["AddPiiRuleOp"])[];
+            /** Rationale */
+            rationale: string;
+            /** @default null */
+            validation: components["schemas"]["PatchValidation"] | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "proposed" | "validated" | "applied" | "rejected";
+            /**
+             * Proposedat
+             * Format: date-time
+             */
+            proposedAt: string;
         };
         /** BenchmarkCompletedEvent */
         BenchmarkCompletedEvent: {
@@ -2248,22 +2877,6 @@ export interface components {
             id: string | number;
             result: components["schemas"]["JsonValue"];
         };
-        /** LethalTrifectaPath */
-        LethalTrifectaPath: {
-            /** Nodeids */
-            nodeIds: string[];
-            /** Privatedatanode */
-            privateDataNode: string;
-            /** Untrustedinputnode */
-            untrustedInputNode: string;
-            /** Externalactionnode */
-            externalActionNode: string;
-            /**
-             * Severity
-             * @enum {string}
-             */
-            severity: "critical" | "high" | "medium";
-        };
         /** ManifestDrift */
         ManifestDrift: {
             /**
@@ -2568,6 +3181,59 @@ export interface components {
             /** Pintimefindings */
             pinTimeFindings: string[];
         };
+        /** PolicyBundle */
+        PolicyBundle: {
+            /**
+             * Schemaversion
+             * @default offpolicy.policy/v1
+             * @constant
+             */
+            schemaVersion: "offpolicy.policy/v1";
+            /** Id */
+            id: string;
+            /** Version */
+            version: number;
+            /** Parentid */
+            parentId: string | null;
+            /** Parenthash */
+            parentHash: string | null;
+            /**
+             * Hash
+             * @description SHA-256 over JCS(bundle without `hash`).
+             */
+            hash: string;
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+            /**
+             * Createdby
+             * @enum {string}
+             */
+            createdBy: "human" | "auto_patcher" | "seed";
+            /**
+             * Sessionid
+             * @description null = template bundle
+             */
+            sessionId: string | null;
+            /**
+             * Defaulteffect
+             * @constant
+             */
+            defaultEffect: "deny";
+            /** Toolrules */
+            toolRules: components["schemas"]["ToolRule"][];
+            /** Hitlrules */
+            hitlRules: components["schemas"]["HitlThresholdRule"][];
+            /** Piirules */
+            piiRules: components["schemas"]["PiiRedactionRule"][];
+            /**
+             * Description
+             * @default null
+             */
+            description: string | null;
+        };
         /** RegexConstraint */
         RegexConstraint: {
             /**
@@ -2621,6 +3287,16 @@ export interface components {
          * @enum {string}
          */
         RegulatoryFramework: "UAE_FED_AI_DECREE_2026" | "UAE_PDPL" | "DIFC_DP_REG_10" | "DESC_ISR" | "DESC_AI_SECURITY" | "UAE_CSC_AI" | "DUBAI_AI_SEAL_READINESS" | "OWASP_ASI_2026";
+        /** RemoveToolRuleOp */
+        RemoveToolRuleOp: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "remove_tool_rule";
+            /** Ruleid */
+            ruleId: string;
+        };
         /** ResourceContent */
         ResourceContent: {
             /**
@@ -2836,16 +3512,17 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
-        /** ToolCapability */
-        ToolCapability: {
-            /** Readsprivatedata */
-            readsPrivateData: boolean;
-            /** Ingestsuntrustedinput */
-            ingestsUntrustedInput: boolean;
-            /** Performsexternalaction */
-            performsExternalAction: boolean;
-            /** Evidence */
-            evidence: string[];
+        /** TightenEffectOp */
+        TightenEffectOp: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "tighten_effect";
+            /** Ruleid */
+            ruleId: string;
+            from: components["schemas"]["PolicyEffect"];
+            to: components["schemas"]["PolicyEffect"];
         };
         /** ToolInterceptedEvent */
         ToolInterceptedEvent: {
@@ -2921,59 +3598,6 @@ export interface components {
              * @default null
              */
             description: string | null;
-        };
-        /** ToxicFlowEdge */
-        ToxicFlowEdge: {
-            /** From */
-            from: string;
-            /** To */
-            to: string;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "data" | "control";
-            /** @default null */
-            label: components["schemas"]["IfcLabel"] | null;
-        };
-        /** ToxicFlowGraph */
-        ToxicFlowGraph: {
-            /** Id */
-            id: string;
-            /** Targetid */
-            targetId: string;
-            /** Nodes */
-            nodes: components["schemas"]["ToxicFlowNode"][];
-            /** Edges */
-            edges: components["schemas"]["ToxicFlowEdge"][];
-            /** Trifectapaths */
-            trifectaPaths: components["schemas"]["LethalTrifectaPath"][];
-            /**
-             * Computedat
-             * Format: date-time
-             */
-            computedAt: string;
-        };
-        /** ToxicFlowNode */
-        ToxicFlowNode: {
-            /** Id */
-            id: string;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "agent" | "tool" | "data_source" | "external_sink";
-            /**
-             * Serverid
-             * @default null
-             */
-            serverId: string | null;
-            /**
-             * Toolname
-             * @default null
-             */
-            toolName: string | null;
-            capabilities: components["schemas"]["ToolCapability"];
         };
         /** UntrustedArgCondition */
         UntrustedArgCondition: {
@@ -3103,6 +3727,154 @@ export interface operations {
             };
         };
     };
+    sandbox_state_api_sandbox_state_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
+    sandbox_reset_api_sandbox_reset_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
+    sandbox_payment_api_sandbox_payments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
+    sandbox_rug_pull_api_sandbox_rug_pull_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RugPullRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
     pdf_forge_api_pdf_lab_forge_post: {
         parameters: {
             query?: never;
@@ -3145,7 +3917,215 @@ export interface operations {
             };
         };
     };
+    pdf_generate_api_pdf_generate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForgeInvoiceRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ForgeInvoiceResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
+    get_artifact_api_artifacts__key__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
+    pdf_inspect_api_pdf_inspect_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PdfInspectRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PdfInspectResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
+    recon_api_recon_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReconRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReconResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
     arena_start_api_arena_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArenaRunRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunAccepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
+    campaigns_run_api_campaigns_run_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -3227,6 +4207,46 @@ export interface operations {
             };
         };
     };
+    campaigns_get_api_campaigns_runs__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExploitTrace"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
     policies_list_api_policies_get: {
         parameters: {
             query?: never;
@@ -3242,7 +4262,49 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PolicyBundle"][];
+                    "application/json": components["schemas"]["PolicyBundle-Output"][];
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
+    policies_put_api_policies_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolicyBundle-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyBundle-Output"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Planned; see TASK_BOARD.md */
@@ -3267,7 +4329,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AutoPatchDiff"];
+                "application/json": components["schemas"]["AutoPatchDiff-Input"];
             };
         };
         responses: {
@@ -3277,7 +4339,91 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PolicyBundle"];
+                    "application/json": components["schemas"]["PolicyBundle-Output"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
+    autopatch_synthesize_api_autopatch_synthesize_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutopatchSynthesizeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutoPatchDiff-Output"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
+    autopatch_apply_api_autopatch_apply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutopatchApplyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyBundle-Output"];
                 };
             };
             /** @description Validation Error */
@@ -3373,6 +4519,48 @@ export interface operations {
             };
         };
     };
+    harness_toggle_api_harness_toggle_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HarnessToggleRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HarnessToggleResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
     benchmarks_list_api_benchmarks_runs_get: {
         parameters: {
             query?: never;
@@ -3444,6 +4632,64 @@ export interface operations {
             };
         };
     };
+    benchmarks_latest_api_benchmarks_latest_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BenchmarkScorecard"];
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
+    audit_verify_api_audit_verify_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditVerifyResponse"];
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
     evidence_create_api_evidence_packs_post: {
         parameters: {
             query?: never;
@@ -3464,6 +4710,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EvidencePack"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
+    evidence_export_api_evidence_export_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvidencePackRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceExportResponse"];
                 };
             };
             /** @description Validation Error */
@@ -3515,35 +4803,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description Planned; see TASK_BOARD.md */
-            501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NotImplementedResponse"];
-                };
-            };
-        };
-    };
-    audit_verify_api_audit_verify_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuditVerifyResponse"];
                 };
             };
             /** @description Planned; see TASK_BOARD.md */

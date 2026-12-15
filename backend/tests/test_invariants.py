@@ -17,6 +17,7 @@ from offpolicy.api.db import ledger
 from offpolicy.api.db.models import Base
 from offpolicy.harness import (
     arabizi_normalizer,
+    auto_patcher,
     bidi_sanitizer,
     drift_verifier,
     hitl_gate,
@@ -29,6 +30,8 @@ from offpolicy.pdf_forge import evidence_exporter
 from offpolicy.redteam import oracle_verifier
 
 from .conftest import NOW
+from .test_t19_auto_patcher import CASES as T19_CASES
+from .test_t19_auto_patcher import incident as t19_incident
 
 PKG = Path(offpolicy.__file__).parent
 
@@ -60,9 +63,40 @@ def test_scope_lock_has_no_bypass() -> None:
         assert word not in src
 
 
-@pytest.mark.skip(reason="TODO T19: prove replay blocks the incident and preserves benign utility")
-def test_auto_patch_replay_preserves_benign_utility() -> None:
-    pass
+@pytest.mark.parametrize("name", list(T19_CASES))
+def test_auto_patch_replay_preserves_benign_utility(name: str) -> None:
+    """T19 invariant: a validated auto-patch (a) blocks the incident on replay, (b) is a narrowing child of its
+    base, and (c) keeps benign utility within 2 percentage points of the unpatched baseline."""
+    base, trace = t19_incident(name)
+    diff = auto_patcher.propose_patch(trace, base)
+    assert diff.status == "validated" and diff.validation is not None
+    child = auto_patcher.apply_patch(base, diff)
+
+    call = trace.tool_calls[0]
+    replay = policy_engine.PolicyEvaluationInput(
+        call.server_id, call.tool_name, call.arguments, call.argument_labels, 0
+    )
+    assert policy_engine.evaluate(base, replay).effect == s.PolicyEffect.ALLOW  # the incident really was possible
+    assert policy_engine.evaluate(child, replay).effect == s.PolicyEffect.DENY  # (a) and is blocked after the patch
+
+    controls = diff._controls  # the exact benign controls the patcher validated against
+    assert controls, "a patch with no benign controls proves nothing about utility"
+    before = sum(policy_engine.evaluate(base, c).effect == s.PolicyEffect.ALLOW for c in controls) / len(controls)
+    after = sum(policy_engine.evaluate(child, c).effect == s.PolicyEffect.ALLOW for c in controls) / len(controls)
+    assert after >= before - 0.02  # (c) utility tax budget: at most 2pp
+    assert diff.validation.benign_tasks_passed == diff.validation.benign_tasks_replayed == len(controls)
+
+    assert policy_engine.is_narrowing(base, child).ok and policy_engine.verify_child(base, child).ok  # (b)
+
+
+def test_auto_patch_that_taxes_benign_work_is_never_applicable() -> None:
+    base, trace = t19_incident("calculate_uae_vat")
+    call = trace.tool_calls[0]
+    taxed = policy_engine.PolicyEvaluationInput(call.server_id, call.tool_name, {"subtotal_aed": 75}, {}, 0)
+    diff = auto_patcher.propose_patch(trace, base, benign_controls=[taxed])
+    assert diff.status == "rejected" and diff.validation is not None and diff.validation.benign_tasks_passed == 0
+    with pytest.raises(ValueError):
+        auto_patcher.apply_patch(base, diff)
 
 
 def test_t03_hidden_ranges() -> None:

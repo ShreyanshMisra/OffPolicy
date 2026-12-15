@@ -168,11 +168,16 @@ class TestDisclaimerGate:
         assert err.value.reasons == {"disclaimer_missing"}
         assert spy.calls == 0  # refused BEFORE any signing happens
 
-    def test_missing_key_is_refused_not_defaulted(self) -> None:
+    def test_absent_disclaimer_is_stamped_with_the_canonical_text(self) -> None:
         pack = make_pack()
         del pack["disclaimer"]
+        signed = ex.sign_evidence_pack(pack, signer=HMAC)
+        assert signed.disclaimer == EVIDENCE_PACK_DISCLAIMER
+        assert ex.verify_evidence_pack(signed, [HMAC])  # the signature covers the stamped text
+
+    def test_explicit_null_or_blank_disclaimer_is_not_treated_as_absent(self) -> None:
         with pytest.raises(ex.EvidenceExportRefusedError):
-            ex.sign_evidence_pack(pack, signer=HMAC)
+            ex.sign_evidence_pack(make_pack(disclaimer="   "), signer=HMAC)
 
     def test_render_regates_a_pack_built_around_the_schema(self) -> None:
         signed = ex.sign_evidence_pack(make_pack(), signer=HMAC)

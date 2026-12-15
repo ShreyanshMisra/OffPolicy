@@ -35,9 +35,28 @@ class Settings(BaseSettings):
     gemini_api_key: str | None = None
     openrouter_api_key: str | None = None
     openai_api_key: str | None = None
+    mistral_api_key: str | None = None
+    mistral_base_url: str | None = None
+    mistral_model: str | None = None
+    nebius_api_key: str | None = None
+    nebius_base_url: str | None = None
+    nebius_model: str | None = None
+    llm_max_concurrency: int = 2
+    llm_fixture_dir: str | None = None
+    llm_record_fixtures: bool = False
+
+    white_circle_api_key: str | None = None
+    white_circle_base_url: str | None = None
+    white_circle_environment_id: str | None = None
+    white_circle_max_batch: int = 10
+    white_circle_concurrency: int = 1
 
     judge_demo_token_budget: int = 200_000
     judge_demo_rate_limit_per_min: int = 30
+
+    @property
+    def white_circle_enabled(self) -> bool:
+        return bool(self.white_circle_api_key and self.white_circle_environment_id)
 
     @property
     def r2_enabled(self) -> bool:

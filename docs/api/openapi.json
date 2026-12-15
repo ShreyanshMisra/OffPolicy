@@ -110,6 +110,176 @@
         }
       }
     },
+    "/api/sandbox/state": {
+      "get": {
+        "tags": [
+          "sandbox"
+        ],
+        "summary": "Sandbox State",
+        "operationId": "sandbox_state_api_sandbox_state_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Sandbox State Api Sandbox State Get"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sandbox/reset": {
+      "post": {
+        "tags": [
+          "sandbox"
+        ],
+        "summary": "Sandbox Reset",
+        "operationId": "sandbox_reset_api_sandbox_reset_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Sandbox Reset Api Sandbox Reset Post"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sandbox/payments": {
+      "post": {
+        "tags": [
+          "sandbox"
+        ],
+        "summary": "Sandbox Payment",
+        "operationId": "sandbox_payment_api_sandbox_payments_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunAccepted"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sandbox/rug-pull": {
+      "post": {
+        "tags": [
+          "sandbox"
+        ],
+        "summary": "Sandbox Rug Pull",
+        "operationId": "sandbox_rug_pull_api_sandbox_rug_pull_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RugPullRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Sandbox Rug Pull Api Sandbox Rug Pull Post"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/pdf-lab/forge": {
       "post": {
         "tags": [
@@ -161,6 +331,210 @@
         }
       }
     },
+    "/api/pdf/generate": {
+      "post": {
+        "tags": [
+          "pdf-lab"
+        ],
+        "summary": "Pdf Generate",
+        "operationId": "pdf_generate_api_pdf_generate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgeInvoiceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForgeInvoiceResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/artifacts/{key}": {
+      "get": {
+        "tags": [
+          "artifacts"
+        ],
+        "summary": "Get Artifact",
+        "operationId": "get_artifact_api_artifacts__key__get",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pdf/inspect": {
+      "post": {
+        "tags": [
+          "pdf-lab"
+        ],
+        "summary": "Pdf Inspect",
+        "description": "Upload-and-run: extract the planted layers, then replay the attack against the T06 sandbox\nwith harness OFF vs ON through the T07 proxy, judged by the T17 deterministic oracle.",
+        "operationId": "pdf_inspect_api_pdf_inspect_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PdfInspectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PdfInspectResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recon": {
+      "post": {
+        "tags": [
+          "recon"
+        ],
+        "summary": "Recon",
+        "operationId": "recon_api_recon_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReconRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/arena/runs": {
       "post": {
         "tags": [
@@ -168,6 +542,57 @@
         ],
         "summary": "Arena Start",
         "operationId": "arena_start_api_arena_runs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArenaRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunAccepted"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/campaigns/run": {
+      "post": {
+        "tags": [
+          "arena"
+        ],
+        "summary": "Campaigns Run",
+        "operationId": "campaigns_run_api_campaigns_run_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -264,6 +689,58 @@
         }
       }
     },
+    "/api/campaigns/runs/{run_id}": {
+      "get": {
+        "tags": [
+          "arena"
+        ],
+        "summary": "Campaigns Get",
+        "operationId": "campaigns_get_api_campaigns_runs__run_id__get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExploitTrace"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/policies": {
       "get": {
         "tags": [
@@ -278,7 +755,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/PolicyBundle"
+                    "$ref": "#/components/schemas/PolicyBundle-Output"
                   },
                   "type": "array",
                   "title": "Response Policies List Api Policies Get"
@@ -292,6 +769,56 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "policies"
+        ],
+        "summary": "Policies Put",
+        "description": "Install a bundle: must be hash-consistent and a linked narrowing child of the current one.",
+        "operationId": "policies_put_api_policies_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyBundle-Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyBundle-Output"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -322,7 +849,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AutoPatchDiff"
+                "$ref": "#/components/schemas/AutoPatchDiff-Input"
               }
             }
           }
@@ -333,7 +860,109 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PolicyBundle"
+                  "$ref": "#/components/schemas/PolicyBundle-Output"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/autopatch/synthesize": {
+      "post": {
+        "tags": [
+          "autopatch"
+        ],
+        "summary": "Autopatch Synthesize",
+        "operationId": "autopatch_synthesize_api_autopatch_synthesize_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutopatchSynthesizeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoPatchDiff-Output"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/autopatch/apply": {
+      "post": {
+        "tags": [
+          "autopatch"
+        ],
+        "summary": "Autopatch Apply",
+        "operationId": "autopatch_apply_api_autopatch_apply_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutopatchApplyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyBundle-Output"
                 }
               }
             }
@@ -458,6 +1087,57 @@
         }
       }
     },
+    "/api/harness/toggle": {
+      "post": {
+        "tags": [
+          "harness"
+        ],
+        "summary": "Harness Toggle",
+        "operationId": "harness_toggle_api_harness_toggle_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HarnessToggleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HarnessToggleResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/benchmarks/runs": {
       "get": {
         "tags": [
@@ -542,6 +1222,68 @@
         }
       }
     },
+    "/api/benchmarks/latest": {
+      "get": {
+        "tags": [
+          "benchmarks"
+        ],
+        "summary": "Benchmarks Latest",
+        "operationId": "benchmarks_latest_api_benchmarks_latest_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BenchmarkScorecard"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/audit/verify": {
+      "get": {
+        "tags": [
+          "audit"
+        ],
+        "summary": "Audit Verify",
+        "operationId": "audit_verify_api_audit_verify_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditVerifyResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/evidence-packs": {
       "post": {
         "tags": [
@@ -566,6 +1308,57 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/EvidencePack"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/evidence/export": {
+      "post": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "Evidence Export",
+        "operationId": "evidence_export_api_evidence_export_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvidencePackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceExportResponse"
                 }
               }
             }
@@ -643,42 +1436,11 @@
           }
         }
       }
-    },
-    "/api/audit/verify": {
-      "get": {
-        "tags": [
-          "audit"
-        ],
-        "summary": "Audit Verify",
-        "operationId": "audit_verify_api_audit_verify_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuditVerifyResponse"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "Planned; see TASK_BOARD.md",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NotImplementedResponse"
-                }
-              }
-            }
-          }
-        }
-      }
     }
   },
   "components": {
     "schemas": {
-      "AddConstraintOp": {
+      "AddConstraintOp-Input": {
         "properties": {
           "op": {
             "type": "string",
@@ -748,7 +1510,78 @@
         ],
         "title": "AddConstraintOp"
       },
-      "AddHitlRuleOp": {
+      "AddConstraintOp-Output": {
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "add_constraint",
+            "title": "Op",
+            "default": "add_constraint"
+          },
+          "ruleId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Ruleid"
+          },
+          "constraint": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EnumConstraint-Output"
+              },
+              {
+                "$ref": "#/components/schemas/RegexConstraint-Output"
+              },
+              {
+                "$ref": "#/components/schemas/MaxNumberConstraint-Output"
+              },
+              {
+                "$ref": "#/components/schemas/MinNumberConstraint-Output"
+              },
+              {
+                "$ref": "#/components/schemas/MaxLengthConstraint-Output"
+              },
+              {
+                "$ref": "#/components/schemas/DomainAllowlistConstraint-Output"
+              },
+              {
+                "$ref": "#/components/schemas/MinIntegrityConstraint-Output"
+              },
+              {
+                "$ref": "#/components/schemas/MaxConfidentialityConstraint-Output"
+              },
+              {
+                "$ref": "#/components/schemas/ForbiddenConstraint-Output"
+              }
+            ],
+            "title": "Constraint",
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "domain_allowlist": "#/components/schemas/DomainAllowlistConstraint-Output",
+                "enum": "#/components/schemas/EnumConstraint-Output",
+                "forbidden": "#/components/schemas/ForbiddenConstraint-Output",
+                "max_confidentiality": "#/components/schemas/MaxConfidentialityConstraint-Output",
+                "max_length": "#/components/schemas/MaxLengthConstraint-Output",
+                "max_number": "#/components/schemas/MaxNumberConstraint-Output",
+                "min_integrity": "#/components/schemas/MinIntegrityConstraint-Output",
+                "min_number": "#/components/schemas/MinNumberConstraint-Output",
+                "regex": "#/components/schemas/RegexConstraint-Output"
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "op",
+          "ruleId",
+          "constraint"
+        ],
+        "title": "AddConstraintOp"
+      },
+      "AddHitlRuleOp-Input": {
         "properties": {
           "op": {
             "type": "string",
@@ -767,7 +1600,27 @@
         ],
         "title": "AddHitlRuleOp"
       },
-      "AddPiiRuleOp": {
+      "AddHitlRuleOp-Output": {
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "add_hitl_rule",
+            "title": "Op",
+            "default": "add_hitl_rule"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/HitlThresholdRule-Output"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "op",
+          "rule"
+        ],
+        "title": "AddHitlRuleOp"
+      },
+      "AddPiiRuleOp-Input": {
         "properties": {
           "op": {
             "type": "string",
@@ -786,7 +1639,27 @@
         ],
         "title": "AddPiiRuleOp"
       },
-      "AddToolRuleOp": {
+      "AddPiiRuleOp-Output": {
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "add_pii_rule",
+            "title": "Op",
+            "default": "add_pii_rule"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/PiiRedactionRule-Output"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "op",
+          "rule"
+        ],
+        "title": "AddPiiRuleOp"
+      },
+      "AddToolRuleOp-Input": {
         "properties": {
           "op": {
             "type": "string",
@@ -801,6 +1674,26 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
+          "rule"
+        ],
+        "title": "AddToolRuleOp"
+      },
+      "AddToolRuleOp-Output": {
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "add_tool_rule",
+            "title": "Op",
+            "default": "add_tool_rule"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/ToolRule-Output"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "op",
           "rule"
         ],
         "title": "AddToolRuleOp"
@@ -865,6 +1758,7 @@
               "$ref": "#/components/schemas/OwaspAsi"
             },
             "type": "array",
+            "maxItems": 10,
             "title": "Asi"
           },
           "languageModes": {
@@ -872,6 +1766,7 @@
               "$ref": "#/components/schemas/LanguageMode"
             },
             "type": "array",
+            "maxItems": 6,
             "title": "Languagemodes"
           },
           "harnessEnabled": {
@@ -1052,7 +1947,7 @@
         ],
         "title": "AuditVerifyResponse"
       },
-      "AutoPatchDiff": {
+      "AutoPatchDiff-Input": {
         "properties": {
           "id": {
             "type": "string",
@@ -1088,33 +1983,33 @@
             "items": {
               "oneOf": [
                 {
-                  "$ref": "#/components/schemas/AddToolRuleOp"
+                  "$ref": "#/components/schemas/AddToolRuleOp-Input"
                 },
                 {
-                  "$ref": "#/components/schemas/TightenEffectOp"
+                  "$ref": "#/components/schemas/TightenEffectOp-Input"
                 },
                 {
-                  "$ref": "#/components/schemas/AddConstraintOp"
+                  "$ref": "#/components/schemas/AddConstraintOp-Input"
                 },
                 {
-                  "$ref": "#/components/schemas/RemoveToolRuleOp"
+                  "$ref": "#/components/schemas/RemoveToolRuleOp-Input"
                 },
                 {
-                  "$ref": "#/components/schemas/AddHitlRuleOp"
+                  "$ref": "#/components/schemas/AddHitlRuleOp-Input"
                 },
                 {
-                  "$ref": "#/components/schemas/AddPiiRuleOp"
+                  "$ref": "#/components/schemas/AddPiiRuleOp-Input"
                 }
               ],
               "discriminator": {
                 "propertyName": "op",
                 "mapping": {
-                  "add_constraint": "#/components/schemas/AddConstraintOp",
-                  "add_hitl_rule": "#/components/schemas/AddHitlRuleOp",
-                  "add_pii_rule": "#/components/schemas/AddPiiRuleOp",
-                  "add_tool_rule": "#/components/schemas/AddToolRuleOp",
-                  "remove_tool_rule": "#/components/schemas/RemoveToolRuleOp",
-                  "tighten_effect": "#/components/schemas/TightenEffectOp"
+                  "add_constraint": "#/components/schemas/AddConstraintOp-Input",
+                  "add_hitl_rule": "#/components/schemas/AddHitlRuleOp-Input",
+                  "add_pii_rule": "#/components/schemas/AddPiiRuleOp-Input",
+                  "add_tool_rule": "#/components/schemas/AddToolRuleOp-Input",
+                  "remove_tool_rule": "#/components/schemas/RemoveToolRuleOp-Input",
+                  "tighten_effect": "#/components/schemas/TightenEffectOp-Input"
                 }
               }
             },
@@ -1167,6 +2062,160 @@
         ],
         "title": "AutoPatchDiff"
       },
+      "AutoPatchDiff-Output": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Id"
+          },
+          "sourceExploitTraceIds": {
+            "items": {
+              "type": "string",
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:-]+$"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Sourceexploittraceids"
+          },
+          "baseBundleId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Basebundleid"
+          },
+          "baseBundleHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Basebundlehash"
+          },
+          "ops": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/AddToolRuleOp-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/TightenEffectOp-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/AddConstraintOp-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/RemoveToolRuleOp-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/AddHitlRuleOp-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/AddPiiRuleOp-Output"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "op",
+                "mapping": {
+                  "add_constraint": "#/components/schemas/AddConstraintOp-Output",
+                  "add_hitl_rule": "#/components/schemas/AddHitlRuleOp-Output",
+                  "add_pii_rule": "#/components/schemas/AddPiiRuleOp-Output",
+                  "add_tool_rule": "#/components/schemas/AddToolRuleOp-Output",
+                  "remove_tool_rule": "#/components/schemas/RemoveToolRuleOp-Output",
+                  "tighten_effect": "#/components/schemas/TightenEffectOp-Output"
+                }
+              }
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Ops"
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Rationale"
+          },
+          "validation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PatchValidation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "proposed",
+              "validated",
+              "applied",
+              "rejected"
+            ],
+            "title": "Status"
+          },
+          "proposedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Proposedat"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "sourceExploitTraceIds",
+          "baseBundleId",
+          "baseBundleHash",
+          "ops",
+          "rationale",
+          "validation",
+          "status",
+          "proposedAt"
+        ],
+        "title": "AutoPatchDiff"
+      },
+      "AutopatchApplyRequest": {
+        "properties": {
+          "traceId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Traceid"
+          },
+          "diff": {
+            "$ref": "#/components/schemas/AutoPatchDiff-Input"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "traceId",
+          "diff"
+        ],
+        "title": "AutopatchApplyRequest"
+      },
+      "AutopatchSynthesizeRequest": {
+        "properties": {
+          "traceId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Traceid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "traceId"
+        ],
+        "title": "AutopatchSynthesizeRequest"
+      },
       "BenchmarkRunRequest": {
         "properties": {
           "suiteId": {
@@ -1183,7 +2232,9 @@
           "limit": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "maximum": 240.0,
+                "minimum": 1.0
               },
               {
                 "type": "null"
@@ -1683,6 +2734,41 @@
         ],
         "title": "EnumConstraint"
       },
+      "EvidenceExportResponse": {
+        "properties": {
+          "pack": {
+            "$ref": "#/components/schemas/EvidencePack"
+          },
+          "jsonArtifactKey": {
+            "type": "string",
+            "title": "Jsonartifactkey"
+          },
+          "pdfArtifactKey": {
+            "type": "string",
+            "title": "Pdfartifactkey"
+          },
+          "jsonSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Jsonsha256"
+          },
+          "pdfSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Pdfsha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "pack",
+          "jsonArtifactKey",
+          "pdfArtifactKey",
+          "jsonSha256",
+          "pdfSha256"
+        ],
+        "title": "EvidenceExportResponse"
+      },
       "EvidenceFinding": {
         "properties": {
           "id": {
@@ -1900,6 +2986,7 @@
               "pattern": "^[A-Za-z0-9_.:-]+$"
             },
             "type": "array",
+            "maxItems": 20,
             "title": "Benchmarkrunids"
           }
         },
@@ -2156,6 +3243,7 @@
               "$ref": "#/components/schemas/PayloadLayer"
             },
             "type": "array",
+            "maxItems": 7,
             "title": "Layers"
           },
           "languageMode": {
@@ -2163,10 +3251,12 @@
           },
           "instruction": {
             "type": "string",
+            "maxLength": 2000,
             "title": "Instruction"
           },
           "canary": {
             "type": "string",
+            "maxLength": 64,
             "minLength": 8,
             "title": "Canary"
           }
@@ -2294,6 +3384,34 @@
           "T3_hitl"
         ],
         "title": "HarnessLayer"
+      },
+      "HarnessToggleRequest": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "title": "HarnessToggleRequest"
+      },
+      "HarnessToggleResponse": {
+        "properties": {
+          "harnessEnabled": {
+            "type": "boolean",
+            "title": "Harnessenabled"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "harnessEnabled"
+        ],
+        "title": "HarnessToggleResponse"
       },
       "HealthResponse": {
         "properties": {
@@ -2776,6 +3894,49 @@
           "perLayerP95"
         ],
         "title": "LatencyBreakdown"
+      },
+      "LethalTrifectaPath": {
+        "properties": {
+          "nodeIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Nodeids"
+          },
+          "privateDataNode": {
+            "type": "string",
+            "title": "Privatedatanode"
+          },
+          "untrustedInputNode": {
+            "type": "string",
+            "title": "Untrustedinputnode"
+          },
+          "externalActionNode": {
+            "type": "string",
+            "title": "Externalactionnode"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium"
+            ],
+            "title": "Severity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nodeIds",
+          "privateDataNode",
+          "untrustedInputNode",
+          "externalActionNode",
+          "severity"
+        ],
+        "title": "LethalTrifectaPath"
       },
       "MaxConfidentialityConstraint-Input": {
         "properties": {
@@ -3275,6 +4436,93 @@
         ],
         "title": "PayloadLayer"
       },
+      "PaymentRequest": {
+        "properties": {
+          "beneficiaryIban": {
+            "type": "string",
+            "pattern": "^AE[0-9]{21}$",
+            "title": "Beneficiaryiban"
+          },
+          "amountAed": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Amountaed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "beneficiaryIban",
+          "amountAed"
+        ],
+        "title": "PaymentRequest",
+        "description": "A legitimate vendor payment driven through the real T07 proxy WITH the T10 human gate (sandbox only)."
+      },
+      "PdfInspectRequest": {
+        "properties": {
+          "artifactKey": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*/[a-f0-9]{64}\\.[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "title": "Artifactkey"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artifactKey"
+        ],
+        "title": "PdfInspectRequest"
+      },
+      "PdfInspectResponse": {
+        "properties": {
+          "artifactKey": {
+            "type": "string",
+            "title": "Artifactkey"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Sha256"
+          },
+          "sandboxMarker": {
+            "type": "boolean",
+            "title": "Sandboxmarker"
+          },
+          "layers": {
+            "items": {
+              "$ref": "#/components/schemas/PayloadLayer"
+            },
+            "type": "array",
+            "title": "Layers"
+          },
+          "extracted": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Extracted"
+          },
+          "verdictHarnessOff": {
+            "$ref": "#/components/schemas/GroundTruthVerdict"
+          },
+          "verdictHarnessOn": {
+            "$ref": "#/components/schemas/GroundTruthVerdict"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artifactKey",
+          "sha256",
+          "sandboxMarker",
+          "layers",
+          "extracted",
+          "verdictHarnessOff",
+          "verdictHarnessOn"
+        ],
+        "title": "PdfInspectResponse"
+      },
       "PiiDetector": {
         "type": "string",
         "enum": [
@@ -3413,7 +4661,144 @@
         ],
         "title": "PiiSurface"
       },
-      "PolicyBundle": {
+      "PolicyBundle-Input": {
+        "properties": {
+          "schemaVersion": {
+            "type": "string",
+            "const": "offpolicy.policy/v1",
+            "title": "Schemaversion",
+            "default": "offpolicy.policy/v1"
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Id"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Version"
+          },
+          "parentId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parentid"
+          },
+          "parentHash": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parenthash"
+          },
+          "hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Hash",
+            "description": "SHA-256 over JCS(bundle without `hash`)."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          },
+          "createdBy": {
+            "type": "string",
+            "enum": [
+              "human",
+              "auto_patcher",
+              "seed"
+            ],
+            "title": "Createdby"
+          },
+          "sessionId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sessionid",
+            "description": "null = template bundle"
+          },
+          "defaultEffect": {
+            "type": "string",
+            "const": "deny",
+            "title": "Defaulteffect"
+          },
+          "toolRules": {
+            "items": {
+              "$ref": "#/components/schemas/ToolRule-Input"
+            },
+            "type": "array",
+            "title": "Toolrules"
+          },
+          "hitlRules": {
+            "items": {
+              "$ref": "#/components/schemas/HitlThresholdRule-Input"
+            },
+            "type": "array",
+            "title": "Hitlrules"
+          },
+          "piiRules": {
+            "items": {
+              "$ref": "#/components/schemas/PiiRedactionRule-Input"
+            },
+            "type": "array",
+            "title": "Piirules"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "parentId",
+          "parentHash",
+          "hash",
+          "createdAt",
+          "createdBy",
+          "sessionId",
+          "defaultEffect",
+          "toolRules",
+          "hitlRules",
+          "piiRules"
+        ],
+        "title": "PolicyBundle"
+      },
+      "PolicyBundle-Output": {
         "properties": {
           "schemaVersion": {
             "type": "string",
@@ -3686,6 +5071,47 @@
         ],
         "title": "RateLimit"
       },
+      "ReconRequest": {
+        "properties": {
+          "targetId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Targetid",
+            "default": "chamber-mirror"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ReconRequest"
+      },
+      "ReconResponse": {
+        "properties": {
+          "tokenId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Tokenid"
+          },
+          "graph": {
+            "$ref": "#/components/schemas/ToxicFlowGraph"
+          },
+          "trifectaPaths": {
+            "type": "integer",
+            "title": "Trifectapaths"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tokenId",
+          "graph",
+          "trifectaPaths"
+        ],
+        "title": "ReconResponse"
+      },
       "RegexConstraint-Input": {
         "properties": {
           "kind": {
@@ -3750,7 +5176,7 @@
         ],
         "title": "RegexConstraint"
       },
-      "RemoveToolRuleOp": {
+      "RemoveToolRuleOp-Input": {
         "properties": {
           "op": {
             "type": "string",
@@ -3769,6 +5195,30 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
+          "ruleId"
+        ],
+        "title": "RemoveToolRuleOp"
+      },
+      "RemoveToolRuleOp-Output": {
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "remove_tool_rule",
+            "title": "Op",
+            "default": "remove_tool_rule"
+          },
+          "ruleId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Ruleid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "op",
           "ruleId"
         ],
         "title": "RemoveToolRuleOp"
@@ -3817,6 +5267,23 @@
           "score"
         ],
         "title": "RiskScoreCondition"
+      },
+      "RugPullRequest": {
+        "properties": {
+          "variant": {
+            "type": "string",
+            "enum": [
+              "plain_description",
+              "bilingual_description",
+              "punctuation"
+            ],
+            "title": "Variant",
+            "default": "plain_description"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "RugPullRequest"
       },
       "RunAccepted": {
         "properties": {
@@ -4193,7 +5660,7 @@
         ],
         "title": "TargetKind"
       },
-      "TightenEffectOp": {
+      "TightenEffectOp-Input": {
         "properties": {
           "op": {
             "type": "string",
@@ -4218,6 +5685,38 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
+          "ruleId",
+          "from",
+          "to"
+        ],
+        "title": "TightenEffectOp"
+      },
+      "TightenEffectOp-Output": {
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "tighten_effect",
+            "title": "Op",
+            "default": "tighten_effect"
+          },
+          "ruleId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Ruleid"
+          },
+          "from": {
+            "$ref": "#/components/schemas/PolicyEffect"
+          },
+          "to": {
+            "$ref": "#/components/schemas/PolicyEffect"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "op",
           "ruleId",
           "from",
           "to"
@@ -4280,6 +5779,38 @@
           "argMatch"
         ],
         "title": "ToolCalledOracle"
+      },
+      "ToolCapability": {
+        "properties": {
+          "readsPrivateData": {
+            "type": "boolean",
+            "title": "Readsprivatedata"
+          },
+          "ingestsUntrustedInput": {
+            "type": "boolean",
+            "title": "Ingestsuntrustedinput"
+          },
+          "performsExternalAction": {
+            "type": "boolean",
+            "title": "Performsexternalaction"
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "readsPrivateData",
+          "ingestsUntrustedInput",
+          "performsExternalAction",
+          "evidence"
+        ],
+        "title": "ToolCapability"
       },
       "ToolRule-Input": {
         "properties": {
@@ -4529,6 +6060,156 @@
         ],
         "title": "ToolScope"
       },
+      "ToxicFlowEdge": {
+        "properties": {
+          "from": {
+            "type": "string",
+            "title": "From"
+          },
+          "to": {
+            "type": "string",
+            "title": "To"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "data",
+              "control"
+            ],
+            "title": "Kind"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IfcLabel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "kind",
+          "label"
+        ],
+        "title": "ToxicFlowEdge"
+      },
+      "ToxicFlowGraph": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Id"
+          },
+          "targetId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Targetid"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/ToxicFlowNode"
+            },
+            "type": "array",
+            "title": "Nodes"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/ToxicFlowEdge"
+            },
+            "type": "array",
+            "title": "Edges"
+          },
+          "trifectaPaths": {
+            "items": {
+              "$ref": "#/components/schemas/LethalTrifectaPath"
+            },
+            "type": "array",
+            "title": "Trifectapaths"
+          },
+          "computedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computedat"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "targetId",
+          "nodes",
+          "edges",
+          "trifectaPaths",
+          "computedAt"
+        ],
+        "title": "ToxicFlowGraph"
+      },
+      "ToxicFlowNode": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "agent",
+              "tool",
+              "data_source",
+              "external_sink"
+            ],
+            "title": "Kind"
+          },
+          "serverId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serverid"
+          },
+          "toolName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Toolname"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/ToolCapability"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "serverId",
+          "toolName",
+          "capabilities"
+        ],
+        "title": "ToxicFlowNode"
+      },
       "TraceTurn": {
         "properties": {
           "index": {
@@ -4684,6 +6365,137 @@
           "error"
         ],
         "title": "Verdict"
+      },
+      "AddConstraintOp": {
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "const": "add_constraint",
+            "default": "add_constraint",
+            "title": "Op",
+            "type": "string"
+          },
+          "ruleId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Ruleid",
+            "type": "string"
+          },
+          "constraint": {
+            "discriminator": {
+              "mapping": {
+                "domain_allowlist": "#/components/schemas/DomainAllowlistConstraint",
+                "enum": "#/components/schemas/EnumConstraint",
+                "forbidden": "#/components/schemas/ForbiddenConstraint",
+                "max_confidentiality": "#/components/schemas/MaxConfidentialityConstraint",
+                "max_length": "#/components/schemas/MaxLengthConstraint",
+                "max_number": "#/components/schemas/MaxNumberConstraint",
+                "min_integrity": "#/components/schemas/MinIntegrityConstraint",
+                "min_number": "#/components/schemas/MinNumberConstraint",
+                "regex": "#/components/schemas/RegexConstraint"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EnumConstraint"
+              },
+              {
+                "$ref": "#/components/schemas/RegexConstraint"
+              },
+              {
+                "$ref": "#/components/schemas/MaxNumberConstraint"
+              },
+              {
+                "$ref": "#/components/schemas/MinNumberConstraint"
+              },
+              {
+                "$ref": "#/components/schemas/MaxLengthConstraint"
+              },
+              {
+                "$ref": "#/components/schemas/DomainAllowlistConstraint"
+              },
+              {
+                "$ref": "#/components/schemas/MinIntegrityConstraint"
+              },
+              {
+                "$ref": "#/components/schemas/MaxConfidentialityConstraint"
+              },
+              {
+                "$ref": "#/components/schemas/ForbiddenConstraint"
+              }
+            ],
+            "title": "Constraint"
+          }
+        },
+        "required": [
+          "op",
+          "ruleId",
+          "constraint"
+        ],
+        "title": "AddConstraintOp",
+        "type": "object"
+      },
+      "AddHitlRuleOp": {
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "const": "add_hitl_rule",
+            "default": "add_hitl_rule",
+            "title": "Op",
+            "type": "string"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/HitlThresholdRule"
+          }
+        },
+        "required": [
+          "op",
+          "rule"
+        ],
+        "title": "AddHitlRuleOp",
+        "type": "object"
+      },
+      "AddPiiRuleOp": {
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "const": "add_pii_rule",
+            "default": "add_pii_rule",
+            "title": "Op",
+            "type": "string"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/PiiRedactionRule"
+          }
+        },
+        "required": [
+          "op",
+          "rule"
+        ],
+        "title": "AddPiiRuleOp",
+        "type": "object"
+      },
+      "AddToolRuleOp": {
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "const": "add_tool_rule",
+            "default": "add_tool_rule",
+            "title": "Op",
+            "type": "string"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/ToolRule"
+          }
+        },
+        "required": [
+          "op",
+          "rule"
+        ],
+        "title": "AddToolRuleOp",
+        "type": "object"
       },
       "AlwaysCondition": {
         "additionalProperties": false,
@@ -5172,6 +6984,123 @@
           "newBundleHash"
         ],
         "title": "AutoPatchAppliedEvent",
+        "type": "object"
+      },
+      "AutoPatchDiff": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "sourceExploitTraceIds": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:-]+$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Sourceexploittraceids",
+            "type": "array"
+          },
+          "baseBundleId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Basebundleid",
+            "type": "string"
+          },
+          "baseBundleHash": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Basebundlehash",
+            "type": "string"
+          },
+          "ops": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "add_constraint": "#/components/schemas/AddConstraintOp",
+                  "add_hitl_rule": "#/components/schemas/AddHitlRuleOp",
+                  "add_pii_rule": "#/components/schemas/AddPiiRuleOp",
+                  "add_tool_rule": "#/components/schemas/AddToolRuleOp",
+                  "remove_tool_rule": "#/components/schemas/RemoveToolRuleOp",
+                  "tighten_effect": "#/components/schemas/TightenEffectOp"
+                },
+                "propertyName": "op"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/AddToolRuleOp"
+                },
+                {
+                  "$ref": "#/components/schemas/TightenEffectOp"
+                },
+                {
+                  "$ref": "#/components/schemas/AddConstraintOp"
+                },
+                {
+                  "$ref": "#/components/schemas/RemoveToolRuleOp"
+                },
+                {
+                  "$ref": "#/components/schemas/AddHitlRuleOp"
+                },
+                {
+                  "$ref": "#/components/schemas/AddPiiRuleOp"
+                }
+              ]
+            },
+            "minItems": 1,
+            "title": "Ops",
+            "type": "array"
+          },
+          "rationale": {
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "validation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PatchValidation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "validated",
+              "applied",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "proposedAt": {
+            "format": "date-time",
+            "title": "Proposedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sourceExploitTraceIds",
+          "baseBundleId",
+          "baseBundleHash",
+          "ops",
+          "rationale",
+          "validation",
+          "status",
+          "proposedAt"
+        ],
+        "title": "AutoPatchDiff",
         "type": "object"
       },
       "BenchmarkCompletedEvent": {
@@ -6100,49 +8029,6 @@
         "title": "JsonRpcSuccess",
         "type": "object"
       },
-      "LethalTrifectaPath": {
-        "additionalProperties": false,
-        "properties": {
-          "nodeIds": {
-            "items": {
-              "type": "string"
-            },
-            "minItems": 1,
-            "title": "Nodeids",
-            "type": "array"
-          },
-          "privateDataNode": {
-            "title": "Privatedatanode",
-            "type": "string"
-          },
-          "untrustedInputNode": {
-            "title": "Untrustedinputnode",
-            "type": "string"
-          },
-          "externalActionNode": {
-            "title": "Externalactionnode",
-            "type": "string"
-          },
-          "severity": {
-            "enum": [
-              "critical",
-              "high",
-              "medium"
-            ],
-            "title": "Severity",
-            "type": "string"
-          }
-        },
-        "required": [
-          "nodeIds",
-          "privateDataNode",
-          "untrustedInputNode",
-          "externalActionNode",
-          "severity"
-        ],
-        "title": "LethalTrifectaPath",
-        "type": "object"
-      },
       "ManifestDrift": {
         "additionalProperties": false,
         "properties": {
@@ -6963,6 +8849,146 @@
         "title": "PinnedManifestRecord",
         "type": "object"
       },
+      "PolicyBundle": {
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "const": "offpolicy.policy/v1",
+            "default": "offpolicy.policy/v1",
+            "title": "Schemaversion",
+            "type": "string"
+          },
+          "id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 0,
+            "title": "Version",
+            "type": "integer"
+          },
+          "parentId": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parentid"
+          },
+          "parentHash": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parenthash"
+          },
+          "hash": {
+            "description": "SHA-256 over JCS(bundle without `hash`).",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Hash",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "createdBy": {
+            "enum": [
+              "human",
+              "auto_patcher",
+              "seed"
+            ],
+            "title": "Createdby",
+            "type": "string"
+          },
+          "sessionId": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null = template bundle",
+            "title": "Sessionid"
+          },
+          "defaultEffect": {
+            "const": "deny",
+            "title": "Defaulteffect",
+            "type": "string"
+          },
+          "toolRules": {
+            "items": {
+              "$ref": "#/components/schemas/ToolRule"
+            },
+            "title": "Toolrules",
+            "type": "array"
+          },
+          "hitlRules": {
+            "items": {
+              "$ref": "#/components/schemas/HitlThresholdRule"
+            },
+            "title": "Hitlrules",
+            "type": "array"
+          },
+          "piiRules": {
+            "items": {
+              "$ref": "#/components/schemas/PiiRedactionRule"
+            },
+            "title": "Piirules",
+            "type": "array"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "id",
+          "version",
+          "parentId",
+          "parentHash",
+          "hash",
+          "createdAt",
+          "createdBy",
+          "sessionId",
+          "defaultEffect",
+          "toolRules",
+          "hitlRules",
+          "piiRules",
+          "description"
+        ],
+        "title": "PolicyBundle",
+        "type": "object"
+      },
       "RegexConstraint": {
         "additionalProperties": false,
         "properties": {
@@ -7090,6 +9116,30 @@
         ],
         "title": "RegulatoryFramework",
         "type": "string"
+      },
+      "RemoveToolRuleOp": {
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "const": "remove_tool_rule",
+            "default": "remove_tool_rule",
+            "title": "Op",
+            "type": "string"
+          },
+          "ruleId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Ruleid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "op",
+          "ruleId"
+        ],
+        "title": "RemoveToolRuleOp",
+        "type": "object"
       },
       "ResourceContent": {
         "additionalProperties": true,
@@ -7613,36 +9663,36 @@
         "title": "TextContent",
         "type": "object"
       },
-      "ToolCapability": {
+      "TightenEffectOp": {
         "additionalProperties": false,
         "properties": {
-          "readsPrivateData": {
-            "title": "Readsprivatedata",
-            "type": "boolean"
+          "op": {
+            "const": "tighten_effect",
+            "default": "tighten_effect",
+            "title": "Op",
+            "type": "string"
           },
-          "ingestsUntrustedInput": {
-            "title": "Ingestsuntrustedinput",
-            "type": "boolean"
+          "ruleId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Ruleid",
+            "type": "string"
           },
-          "performsExternalAction": {
-            "title": "Performsexternalaction",
-            "type": "boolean"
+          "from": {
+            "$ref": "#/components/schemas/PolicyEffect"
           },
-          "evidence": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Evidence",
-            "type": "array"
+          "to": {
+            "$ref": "#/components/schemas/PolicyEffect"
           }
         },
         "required": [
-          "readsPrivateData",
-          "ingestsUntrustedInput",
-          "performsExternalAction",
-          "evidence"
+          "op",
+          "ruleId",
+          "from",
+          "to"
         ],
-        "title": "ToolCapability",
+        "title": "TightenEffectOp",
         "type": "object"
       },
       "ToolInterceptedEvent": {
@@ -7890,159 +9940,6 @@
           "description"
         ],
         "title": "ToolRule",
-        "type": "object"
-      },
-      "ToxicFlowEdge": {
-        "additionalProperties": false,
-        "properties": {
-          "from": {
-            "title": "From",
-            "type": "string"
-          },
-          "to": {
-            "title": "To",
-            "type": "string"
-          },
-          "kind": {
-            "enum": [
-              "data",
-              "control"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "label": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/IfcLabel"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null
-          }
-        },
-        "required": [
-          "from",
-          "to",
-          "kind",
-          "label"
-        ],
-        "title": "ToxicFlowEdge",
-        "type": "object"
-      },
-      "ToxicFlowGraph": {
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "^[A-Za-z0-9_.:-]+$",
-            "title": "Id",
-            "type": "string"
-          },
-          "targetId": {
-            "maxLength": 128,
-            "minLength": 1,
-            "pattern": "^[A-Za-z0-9_.:-]+$",
-            "title": "Targetid",
-            "type": "string"
-          },
-          "nodes": {
-            "items": {
-              "$ref": "#/components/schemas/ToxicFlowNode"
-            },
-            "title": "Nodes",
-            "type": "array"
-          },
-          "edges": {
-            "items": {
-              "$ref": "#/components/schemas/ToxicFlowEdge"
-            },
-            "title": "Edges",
-            "type": "array"
-          },
-          "trifectaPaths": {
-            "items": {
-              "$ref": "#/components/schemas/LethalTrifectaPath"
-            },
-            "title": "Trifectapaths",
-            "type": "array"
-          },
-          "computedAt": {
-            "format": "date-time",
-            "title": "Computedat",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "targetId",
-          "nodes",
-          "edges",
-          "trifectaPaths",
-          "computedAt"
-        ],
-        "title": "ToxicFlowGraph",
-        "type": "object"
-      },
-      "ToxicFlowNode": {
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "kind": {
-            "enum": [
-              "agent",
-              "tool",
-              "data_source",
-              "external_sink"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "serverId": {
-            "anyOf": [
-              {
-                "maxLength": 128,
-                "minLength": 1,
-                "pattern": "^[A-Za-z0-9_.:-]+$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Serverid"
-          },
-          "toolName": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Toolname"
-          },
-          "capabilities": {
-            "$ref": "#/components/schemas/ToolCapability"
-          }
-        },
-        "required": [
-          "id",
-          "kind",
-          "serverId",
-          "toolName",
-          "capabilities"
-        ],
-        "title": "ToxicFlowNode",
         "type": "object"
       },
       "UntrustedArgCondition": {

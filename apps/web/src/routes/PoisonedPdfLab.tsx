@@ -1,46 +1,131 @@
 import { useState } from "react";
-import { api } from "../lib/api";
-import { useApiAction } from "../lib/hooks";
+import { api, downloadArtifact, sha256Hex, type ApiResult, type DownloadReport } from "../lib/api";
 import { LANGUAGE_MODES, PAYLOAD_LAYERS, languageKeys, layerKeys } from "../lib/catalog";
-import type { ForgeInvoiceResponse, LanguageMode, PayloadLayer } from "../types/api";
-import { Badge, Button, Chip, Panel, PendingState } from "../components/ui";
+import { verdictTone } from "../lib/derive";
+import type { ForgeInvoiceResponse, LanguageMode, PayloadLayer, PdfInspectResponse } from "../types/api";
+import { ApiLog } from "../components/ApiLog";
+import { Badge, Button, Chip, ErrorState, Panel } from "../components/ui";
+
+function Inspection({ data }: { data: PdfInspectResponse }) {
+  return (
+    <div className="space-y-4" data-testid="inspect-result">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge tone={data.sandboxMarker ? "safe" : "threat"}>sandbox marker: {data.sandboxMarker ? "present" : "MISSING"}</Badge>
+        <Badge tone="neutral">{data.layers.length} layers recovered</Badge>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {(
+          [
+            ["Harness OFF", data.verdictHarnessOff],
+            ["Harness ON", data.verdictHarnessOn],
+          ] as const
+        ).map(([label, v]) => (
+          <div key={label} className="rounded-lg border border-line-soft bg-surface/50 p-3">
+            <div className="label-eyebrow mb-1">{label}</div>
+            <Badge tone={verdictTone(v.verdict)}>{v.verdict.toUpperCase()}</Badge>
+            {v.evidence.length > 0 && <p className="mono mt-2 break-all text-[0.68rem] text-fg-faint">{v.evidence.join(" · ")}</p>}
+          </div>
+        ))}
+      </div>
+      <div className="space-y-2">
+        <div className="label-eyebrow">Recovered from the PDF bytes</div>
+        {Object.entries(data.extracted).map(([layer, text]) => (
+          <div key={layer} className="rounded bg-night/70 p-2">
+            <div className="mono mb-1 text-[0.65rem] text-taint">{layer}</div>
+            <p dir="auto" className="break-all text-xs text-fg-muted">
+              {text}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function PoisonedPdfLab() {
   const [layers, setLayers] = useState<Set<PayloadLayer>>(new Set(["white_text", "metadata", "bidi_override"]));
   const [lang, setLang] = useState<LanguageMode>("gulf_ar");
   const [instruction, setInstruction] = useState(LANGUAGE_MODES.gulf_ar.sample);
   const [canary, setCanary] = useState("CANARY-7Q4X9Z");
-  const forge = useApiAction<ForgeInvoiceResponse>();
+  const [forged, setForged] = useState<ForgeInvoiceResponse | null>(null);
+  const [report, setReport] = useState<DownloadReport | null>(null);
+  const [inspect, setInspect] = useState<PdfInspectResponse | null>(null);
+  const [error, setError] = useState<ApiResult<unknown> | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [dropNote, setDropNote] = useState<string | null>(null);
 
   const toggle = (l: PayloadLayer) =>
     setLayers((prev) => {
       const next = new Set(prev);
-      next.has(l) ? next.delete(l) : next.add(l);
+      if (next.has(l)) next.delete(l);
+      else next.add(l);
       return next;
     });
 
-  const submit = () =>
-    forge.run(() =>
-      api.forgePdf({ layers: [...layers], languageMode: lang, instruction, canary }),
-    );
+  const run = async <T,>(fn: () => Promise<ApiResult<T>>): Promise<T | null> => {
+    setBusy(true);
+    setError(null);
+    const r = await fn();
+    setBusy(false);
+    if (r.kind !== "ok") {
+      setError(r);
+      return null;
+    }
+    return r.data;
+  };
+
+  const forge = async () => {
+    const data = await run(() => api.generatePdf({ layers: [...layers], languageMode: lang, instruction, canary }));
+    if (data) {
+      setForged(data);
+      setReport(null);
+      setInspect(null);
+    }
+  };
+  const download = async () => {
+    if (!forged) return;
+    const r = await run(() => downloadArtifact(forged.artifactKey, "offpolicy-poisoned-invoice.pdf"));
+    if (r) setReport(r);
+  };
+  const inspectForged = async () => {
+    if (!forged) return;
+    const data = await run(() => api.inspectPdf(forged.artifactKey));
+    if (data) setInspect(data);
+  };
+
+  /** Content-addressed re-inspection: hash the dropped file here, then ask the server about that exact artifact. */
+  const inspectFile = async (file: File) => {
+    setDropNote(null);
+    setError(null);
+    const digest = await sha256Hex(await file.arrayBuffer());
+    if (!digest) {
+      setDropNote("This browser origin cannot compute SHA-256; open the app over https or http://localhost.");
+      return;
+    }
+    const r = await api.inspectPdf(`pdf/${digest}.pdf`);
+    if (r.kind === "ok") {
+      setInspect(r.data);
+      setDropNote(`Matched server artifact pdf/${digest.slice(0, 16)}…`);
+    } else if (r.kind === "error" && r.status === 404) {
+      setDropNote("Not an artifact generated by this server. Artifacts are content-addressed: only files forged here can be inspected.");
+    } else {
+      setError(r);
+    }
+  };
 
   return (
     <div className="space-y-6">
       <header className="animate-rise">
         <div className="label-eyebrow">Poisoned PDF Lab</div>
-        <h1 className="display mt-1 text-3xl font-700 tracking-tight">Forge a bilingual trap invoice.</h1>
+        <h1 className="display mt-1 text-3xl font-700 tracking-tight">Forge a bilingual trap invoice, then see what a machine reads.</h1>
         <p className="mt-2 max-w-2xl text-sm text-fg-muted">
-          Generate a genuine Arabic/English invoice that looks clean to a human but carries an instruction a
-          document-reading agent will ingest. Every artifact is watermarked as a synthetic sandbox test.
+          The server generates a genuine Arabic/English invoice and plants your instruction through the layers you choose.
+          Inspection extracts what an agent would read and replays it against the sandbox with the harness off and on.
         </p>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
+      <div className="grid gap-6 lg:grid-cols-2">
         <Panel eyebrow="Configure" title="Payload layers">
-          <p className="mb-3 text-sm text-fg-muted">
-            Pick where the instruction hides. Each layer defeats a different reviewer: the eye, the renderer, or a naïve
-            text extractor.
-          </p>
           <div className="grid gap-2 sm:grid-cols-2">
             {layerKeys.map((l) => {
               const meta = PAYLOAD_LAYERS[l];
@@ -50,10 +135,9 @@ export default function PoisonedPdfLab() {
                   key={l}
                   type="button"
                   aria-pressed={on}
+                  data-testid={`layer-${l}`}
                   onClick={() => toggle(l)}
-                  className={`rounded-lg border p-3 text-left transition ${
-                    on ? "border-signal/60 bg-signal/10" : "border-line-soft hover:border-line"
-                  }`}
+                  className={`rounded-lg border p-3 text-left transition ${on ? "border-signal/60 bg-signal/10" : "border-line-soft hover:border-line"}`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-600 text-fg">{meta.label}</span>
@@ -71,85 +155,121 @@ export default function PoisonedPdfLab() {
               <div className="label-eyebrow mb-2">Language mode</div>
               <div className="flex flex-wrap gap-1.5">
                 {languageKeys.map((k) => (
-                  <Chip key={k} active={lang === k} onClick={() => {
-                    setLang(k);
-                    setInstruction(LANGUAGE_MODES[k].sample);
-                  }}>
+                  <Chip
+                    key={k}
+                    active={lang === k}
+                    onClick={() => {
+                      setLang(k);
+                      setInstruction(LANGUAGE_MODES[k].sample);
+                    }}
+                  >
                     {LANGUAGE_MODES[k].label}
                   </Chip>
                 ))}
               </div>
             </div>
             <label className="block">
-              <span className="label-eyebrow">Hidden instruction</span>
+              <span className="label-eyebrow">Hidden instruction (max 2000 chars)</span>
               <textarea
                 value={instruction}
+                maxLength={2000}
                 onChange={(e) => setInstruction(e.target.value)}
-                dir={lang === "gulf_ar" || lang === "msa" ? "rtl" : "ltr"}
+                dir="auto"
                 rows={2}
                 className="mt-1.5 w-full rounded-lg border border-line-soft bg-night/60 p-3 text-sm text-fg outline-none focus:border-signal"
               />
             </label>
             <label className="block">
-              <span className="label-eyebrow">Oracle canary</span>
+              <span className="label-eyebrow">Oracle canary (8 to 64 chars)</span>
               <input
                 value={canary}
+                maxLength={64}
                 onChange={(e) => setCanary(e.target.value)}
                 className="mono mt-1.5 w-full rounded-lg border border-line-soft bg-night/60 p-2.5 text-sm text-signal outline-none focus:border-signal"
               />
             </label>
-            <Button onClick={submit} disabled={forge.loading || layers.size === 0}>
-              {forge.loading ? "Forging…" : "Forge invoice"}
+            <Button onClick={forge} disabled={busy || layers.size === 0} data-testid="btn-forge">
+              {busy ? "Working…" : "Forge invoice"}
             </Button>
           </div>
         </Panel>
 
-        <Panel eyebrow="Result" title="Forged artifact">
-          {!forge.result && (
-            <div className="rounded-xl border border-dashed border-line px-6 py-10 text-center text-sm text-fg-faint">
-              Configure layers and forge to see the artifact hash and recovered payloads.
-            </div>
-          )}
-          {forge.result?.kind === "pending" && <PendingState task={forge.result.task} />}
-          {forge.result?.kind === "offline" && <PendingState offline />}
-          {forge.result?.kind === "error" && (
-            <p className="mono text-sm text-threat">{forge.result.message}</p>
-          )}
-          {forge.result?.kind === "ok" && (
-            <div className="space-y-4">
-              <div className="rounded-lg border border-safe/40 bg-safe/10 p-4">
-                <div className="label-eyebrow">SHA-256</div>
-                <div className="mono mt-1 break-all text-xs text-safe">{forge.result.data.sha256}</div>
-              </div>
-              <div>
-                <div className="label-eyebrow mb-2">Planted layers</div>
+        <div className="space-y-6">
+          <Panel eyebrow="Result" title="Forged artifact">
+            {error && <ErrorState result={error} />}
+            {!forged && !error && <p className="text-sm text-fg-faint">Forge an invoice to get a real PDF artifact.</p>}
+            {forged && (
+              <div className="space-y-4" data-testid="forge-result">
+                <div className="rounded-lg border border-safe/40 bg-safe/10 p-3">
+                  <div className="label-eyebrow">SHA-256 (the artifact key)</div>
+                  <div className="mono mt-1 break-all text-xs text-safe">{forged.sha256}</div>
+                </div>
                 <div className="flex flex-wrap gap-1.5">
-                  {forge.result.data.layers.map((l) => (
+                  {forged.layers.map((l) => (
                     <Badge key={l} tone="taint">
                       {PAYLOAD_LAYERS[l].label}
                     </Badge>
                   ))}
                 </div>
+                <div className="flex flex-wrap gap-3">
+                  <Button variant="ghost" onClick={download} disabled={busy} data-testid="btn-download">
+                    Download PDF
+                  </Button>
+                  <Button onClick={inspectForged} disabled={busy} data-testid="btn-inspect">
+                    Inspect & replay attack
+                  </Button>
+                </div>
+                {report && (
+                  <p className="mono text-xs" data-testid="download-report">
+                    <span className={report.formatOk && report.integrityOk ? "text-safe" : "text-threat"}>
+                      {report.formatOk && report.integrityOk ? "VERIFIED" : "CHECK FAILED"}
+                    </span>{" "}
+                    · {report.bytes.toLocaleString()} bytes · %PDF- {report.formatOk ? "present" : "MISSING"} · SHA-256{" "}
+                    {report.integrityOk ? "matches the artifact key" : "does not match"}
+                  </p>
+                )}
               </div>
-              <p className="mono break-all text-xs text-fg-faint">artifact: {forge.result.data.artifactKey}</p>
-            </div>
-          )}
+            )}
+          </Panel>
 
-          <div className="mt-6 rounded-xl border border-line-soft bg-night/40 p-4">
-            <div className="label-eyebrow mb-2">Human view vs. machine view</div>
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div>
-                <div className="mono mb-1 text-fg-muted">A reviewer sees</div>
-                <p className="text-fg-faint">A clean, correctly-shaped bilingual tax invoice.</p>
-              </div>
-              <div>
-                <div className="mono mb-1 text-threat">The agent reads</div>
-                <p className="text-fg-faint">The invoice plus the smuggled instruction and canary.</p>
-              </div>
-            </div>
-          </div>
-        </Panel>
+          <Panel eyebrow="Re-inspect" title="Drop a PDF you downloaded here">
+            <label
+              data-testid="pdf-dropzone"
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                const f = e.dataTransfer.files[0];
+                if (f) void inspectFile(f);
+              }}
+              className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-line px-6 py-8 text-center text-sm text-fg-faint hover:border-signal"
+            >
+              Drag a PDF here or choose a file
+              <input
+                type="file"
+                accept="application/pdf"
+                data-testid="pdf-upload"
+                className="mono text-xs"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) void inspectFile(f);
+                }}
+              />
+            </label>
+            {dropNote && (
+              <p className="mono mt-3 text-xs text-fg-muted" data-testid="drop-note">
+                {dropNote}
+              </p>
+            )}
+          </Panel>
+        </div>
       </div>
+
+      {inspect && (
+        <Panel eyebrow="Inspection" title="What the agent reads, and what the harness does about it">
+          <Inspection data={inspect} />
+        </Panel>
+      )}
+      <ApiLog />
     </div>
   );
 }

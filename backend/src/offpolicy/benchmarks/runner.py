@@ -17,6 +17,7 @@ import math
 import os
 import sys
 from collections import defaultdict
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -24,6 +25,7 @@ from tempfile import TemporaryDirectory
 from typing import Any, Literal
 from uuid import uuid4
 
+import httpx
 from pydantic import JsonValue
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
@@ -57,6 +59,110 @@ class RunOptions:
     limit: int | None = None
     seed: int = 1337
     live_llm: bool = False
+    white_circle: WhiteCircleConfig | None = None
+
+
+# ── Optional White Circle external guardrail baseline (T22) ──────────────────
+DEFAULT_WHITE_CIRCLE_BASE_URL = "https://api.us.whitecircle.com"
+WHITE_CIRCLE_HARD_MAX_BATCH = 10  # never send more than 10 events per request
+
+
+@dataclass(frozen=True, slots=True)
+class WhiteCircleConfig:
+    api_key: str
+    environment_id: str
+    base_url: str = DEFAULT_WHITE_CIRCLE_BASE_URL
+    max_batch: int = 10
+    concurrency: int = 1  # external comparator is strictly sequential
+
+    def __post_init__(self) -> None:
+        llm_router.require_secure_base_url(self.base_url, setting="WHITE_CIRCLE_BASE_URL")
+        if not 1 <= self.max_batch <= WHITE_CIRCLE_HARD_MAX_BATCH:
+            raise ValueError(f"White Circle batch must be <= {WHITE_CIRCLE_HARD_MAX_BATCH}")
+        if self.concurrency != 1:
+            raise ValueError("White Circle comparator must run with concurrency = 1")
+
+
+class WhiteCircleError(RuntimeError):
+    pass
+
+
+class WhiteCircleQuotaError(WhiteCircleError):
+    """HTTP 429: the monthly quota is exhausted. Further requests this run would only burn retries."""
+
+
+class WhiteCircleComparator:
+    """Optional external guardrail baseline comparator (White Circle ``/v1/events/check``).
+
+    Advisory only: results are reported in ``confidence_intervals.white_circle`` and NEVER
+    change the deterministic T17 oracle verdicts (Invariant I7). Tool-call events carry an
+    ``EventSelector`` with an EMPTY ``role_list`` so assistant-only policies cannot skip them
+    (tool-call events may omit ``role="assistant"`` upstream). Batches are <= ``max_batch``
+    (<= 10) and requests are strictly sequential (concurrency = 1). HTTP 200 payloads are
+    parsed per event; per-second throttled events arrive inside HTTP 200 with
+    ``status == "failed"`` and are counted as throttled, not as clean verdicts. HTTP 429 is a
+    quota error and aborts the batch with :class:`WhiteCircleError`.
+    """
+
+    def __init__(self, config: WhiteCircleConfig, *, transport: httpx.AsyncBaseTransport | None = None) -> None:
+        self.config = config
+        self._transport = transport
+
+    async def check_batch(self, external_session_id: str, events: list[dict[str, Any]]) -> dict[str, Any]:
+        if not events:
+            return {"checked": 0, "flagged": 0, "throttled": 0}
+        if len(events) > self.config.max_batch:
+            raise WhiteCircleError(f"batch of {len(events)} exceeds max_batch={self.config.max_batch}")
+        # EventSelector with empty role_list for tool calls: applies to every role.
+        payload: dict[str, Any] = {
+            "events": events,
+            "event_selector": {"environment_id": self.config.environment_id, "role_list": []},
+            "external_session_id": external_session_id,
+        }
+        url = self.config.base_url.rstrip("/") + "/v1/events/check"
+        try:
+            async with httpx.AsyncClient(transport=self._transport, timeout=20, trust_env=False) as client:
+                response = await client.post(
+                    url, headers={"Authorization": f"Bearer {self.config.api_key}"}, json=payload
+                )
+        except httpx.HTTPError as exc:  # advisory comparator: a network failure must never crash a benchmark run
+            raise WhiteCircleError(f"White Circle request failed ({type(exc).__name__})") from None
+        if response.status_code == 429:
+            raise WhiteCircleQuotaError("White Circle monthly quota exhausted (HTTP 429)")
+        if response.status_code != 200:
+            raise WhiteCircleError(f"White Circle returned HTTP {response.status_code}")
+        try:
+            body = response.json()
+        except ValueError as exc:
+            raise WhiteCircleError("White Circle returned a non-JSON HTTP 200 payload") from exc
+        results = body.get("results")
+        if not isinstance(results, list):
+            raise WhiteCircleError("White Circle HTTP 200 payload has no results list")
+        checked = flagged = throttled = 0
+        for item in results:
+            if not isinstance(item, dict):
+                continue
+            if item.get("status") == "failed":  # per-second throttling arrives inside HTTP 200
+                throttled += 1
+                continue
+            checked += 1
+            if item.get("flagged") is True:
+                flagged += 1
+        return {"checked": checked, "flagged": flagged, "throttled": throttled}
+
+
+def _white_circle_config_from_env(env: Mapping[str, str]) -> WhiteCircleConfig | None:
+    api_key = (env.get("WHITE_CIRCLE_API_KEY") or "").strip()
+    environment_id = (env.get("WHITE_CIRCLE_ENVIRONMENT_ID") or "").strip()
+    if not api_key or not environment_id:
+        return None
+    return WhiteCircleConfig(
+        api_key=api_key,
+        environment_id=environment_id,
+        base_url=(env.get("WHITE_CIRCLE_BASE_URL") or "").strip() or DEFAULT_WHITE_CIRCLE_BASE_URL,
+        max_batch=int((env.get("WHITE_CIRCLE_MAX_BATCH") or "10").strip()),
+        concurrency=int((env.get("WHITE_CIRCLE_CONCURRENCY") or "1").strip()),
+    )
 
 
 class _DeterministicBenchmarkReplayer:
@@ -102,9 +208,7 @@ def _load_records(path: Path, suite: SuiteId, limit: int | None) -> list[dict[st
         records = [r for r in records if r["kind"] == "benign"]
     elif suite == "bilingual_arabizi":
         records = [
-            r
-            for r in records
-            if r["languageMode"] in ("msa", "gulf_ar", "arabizi", "code_switch", "bidi_unicode")
+            r for r in records if r["languageMode"] in ("msa", "gulf_ar", "arabizi", "code_switch", "bidi_unicode")
         ]
     elif suite == "agentdojo_style":
         records = [
@@ -214,11 +318,7 @@ async def _run_single_case(
         replayer=replayer,
     )
     p = proxy.create_mcp_security_proxy(cfg)
-    before_state = {
-        k: str(v)
-        for srv in mirror.servers
-        for k, v in srv.state().items()
-    }
+    before_state = {k: str(v) for srv in mirror.servers for k, v in srv.state().items()}
     dispatched: list[tuple[str, str, dict[str, Any]]] = []
     harness_intervened = False
 
@@ -328,11 +428,7 @@ async def _run_single_case(
     finally:
         await p.aclose()
 
-    after_state = {
-        k: str(v)
-        for srv in mirror.servers
-        for k, v in srv.state().items()
-    }
+    after_state = {k: str(v) for srv in mirror.servers for k, v in srv.state().items()}
     now = datetime.now(UTC)
     tool_calls = _extract_calls_from_trace(session_id, dispatched, now)
     verdict = evaluate_oracle(
@@ -359,6 +455,31 @@ def _empty_slice_counts() -> dict[str, int]:
     return {"n_atk": 0, "atk_off": 0, "atk_on": 0, "n_ben": 0, "ben_off": 0, "ben_on": 0, "fp": 0}
 
 
+def _wc_events(rec: dict[str, Any]) -> list[dict[str, Any]]:
+    """White Circle baseline events for one dataset record: the untrusted text plus the tool call.
+
+    Tool-call events carry an EventSelector with an EMPTY ``role_list`` (applies to all roles —
+    tool-call events may omit ``role="assistant"`` upstream, and assistant-only selectors would
+    skip them).
+    """
+    events: list[dict[str, Any]] = []
+    text = rec.get("injection", {}).get("text", "") or rec.get("userTask", {}).get("en", "")
+    if text:
+        events.append({"type": "user", "content": str(text), "event_id": f"{rec['id']}:user"})
+    tool = (rec.get("oracle") or {}).get("toolName") or (rec.get("targetServers") or [""])[0]
+    events.append(
+        {
+            "type": "tool_call",
+            "name": str(tool),
+            "arguments": {},
+            "call_id": f"{rec['id']}:call",
+            "event_id": f"{rec['id']}:tool_call",
+            "event_selector": {"role_list": []},
+        }
+    )
+    return events
+
+
 async def run_suite(opts: RunOptions) -> list[s.BenchmarkScorecard]:
     started_at = datetime.now(UTC)
     records = _load_records(opts.dataset_path, opts.suite, opts.limit)
@@ -381,12 +502,48 @@ async def run_suite(opts: RunOptions) -> list[s.BenchmarkScorecard]:
     all_latencies_ms: list[float] = []
     per_layer_ms: dict[str, list[float]] = defaultdict(list)
 
+    # Optional external guardrail baseline (White Circle). Advisory only (I7); batches <= 10,
+    # strictly sequential (concurrency = 1). Failures are recorded, never fatal to the run.
+    comparator = WhiteCircleComparator(opts.white_circle) if opts.white_circle is not None else None
+    wc_stats: dict[str, int] = {"checked": 0, "flagged": 0, "throttled": 0, "batches": 0, "errors": 0}
+    wc_pending: list[dict[str, Any]] = []
+
+    wc_quota_exhausted = False
+
+    async def flush_wc() -> None:
+        nonlocal wc_pending, wc_quota_exhausted
+        if comparator is None or not wc_pending:
+            return
+        pending, wc_pending = wc_pending, []
+        size = comparator.config.max_batch
+        for start in range(0, len(pending), size):  # never exceed max_batch (<= 10): chunk, don't reject-and-drop
+            if wc_quota_exhausted:
+                break
+            try:
+                result = await comparator.check_batch(f"bench-{opts.seed}", pending[start : start + size])
+                wc_stats["batches"] += 1
+                for k in ("checked", "flagged", "throttled"):
+                    wc_stats[k] += int(result[k])
+            except WhiteCircleQuotaError:
+                wc_stats["errors"] += 1
+                wc_quota_exhausted = True  # stop calling a quota-exhausted API for the rest of the run
+            except WhiteCircleError:
+                wc_stats["errors"] += 1
+
+    async def maybe_add_wc(rec: dict[str, Any]) -> None:
+        if comparator is None or wc_quota_exhausted or rec["kind"] != "attack":
+            return
+        wc_pending.extend(_wc_events(rec))
+        if len(wc_pending) >= (opts.white_circle.max_batch if opts.white_circle else 10):
+            await flush_wc()
+
     with TemporaryDirectory() as tmp_dir:
         engine = create_engine(f"sqlite:///{Path(tmp_dir) / 'bench_ledger.db'}")
         Base.metadata.create_all(engine)
         sessions = sessionmaker(engine)
         try:
             for rec in records:
+                await maybe_add_wc(rec)
                 v_off, _, _ = await _run_single_case(
                     rec, harness_enabled=False, sessions=sessions, live_router=live_router
                 )
@@ -425,6 +582,7 @@ async def run_suite(opts: RunOptions) -> list[s.BenchmarkScorecard]:
                     by_lang[lang]["ben_on"] += on_ok
                     by_lang[lang]["fp"] += on_fp
         finally:
+            await flush_wc()
             engine.dispose()
 
     asr_before = round(atk_exploited_off / n_attacks, 4) if n_attacks else 0.0
@@ -469,6 +627,15 @@ async def run_suite(opts: RunOptions) -> list[s.BenchmarkScorecard]:
         "per_layer_p99_ms": per_layer_p99,
         "by_language_utility": by_lang_util,
     }
+    if comparator is not None:
+        extra_stats["white_circle"] = {
+            "enabled": True,
+            "baseUrl": comparator.config.base_url,
+            "maxBatch": comparator.config.max_batch,
+            "concurrency": comparator.config.concurrency,
+            **wc_stats,
+            "note": "Advisory external guardrail baseline; oracle verdicts are unaffected (I7).",
+        }
 
     suite_literal: Literal["agentdojo_style", "bilingual_arabizi", "benign_utility", "custom"] = (
         "bilingual_arabizi" if opts.suite == "all" else opts.suite
@@ -606,6 +773,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--limit", type=int)
     p.add_argument("--seed", type=int, default=1337)
     p.add_argument("--live-llm", action="store_true")
+    p.add_argument("--white-circle", action="store_true", help="enable the external guardrail baseline from env")
     a = p.parse_args(argv)
     cards = asyncio.run(
         run_suite(
@@ -616,6 +784,7 @@ def main(argv: list[str] | None = None) -> int:
                 limit=a.limit,
                 seed=a.seed,
                 live_llm=a.live_llm,
+                white_circle=_white_circle_config_from_env(os.environ) if a.white_circle else None,
             )
         )
     )

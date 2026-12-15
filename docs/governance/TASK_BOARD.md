@@ -58,11 +58,11 @@ Lane F (BIZ):  T25 (outline early, finalize D18+)
 | T17 | Oracle verifier (deterministic verdicts) | `redteam/oracle_verifier.py` | T06 | SEC | D5–D7 | Done |
 | T18 | Poisoned bilingual invoice PDF generator (7 layers, Arabic shaping, sandbox marker) | `pdf_forge/poisoned_invoice.py` | T01 | IMPL + AR | D2–D6 | Done |
 | T19 | Auto-patcher (trace → narrowing diff → replay validation) | `harness/auto_patcher.py` | T09, T17, T20 | SEC | D11–D14 | Waiting (deps) |
-| T20 | Benchmarks runner (AgentDojo-compatible) + dataset to ≥120 attack/benign pairs | `backend/src/offpolicy/benchmarks/`, `datasets/` | T07, T16, T17 | IMPL + AR | D9–D15 | Waiting (deps) |
-| T21 | Evidence pack exporter (sign/verify, bilingual PDF) + verify regulatory clauses | `pdf_forge/evidence_exporter.py`, `research/UAE_REGULATORY_MATRIX.md` | T02, T20 | BIZ + IMPL | D13–D16 | Review |
-| T22 | API routes + SSE wiring + judge rate-limit/token budget | `api/routes/`, `api/rate_limit.py` | T07, T10 | IMPL | D9–D14 | Waiting (deps) |
+| T20 | Benchmarks runner (AgentDojo-compatible) + dataset to ≥120 attack/benign pairs | `backend/src/offpolicy/benchmarks/`, `datasets/` | T07, T16, T17 | IMPL + AR | D9–D15 | Review: runner + frozen snapshot `bench_2b7b20347f3d` (80 attack / 40 benign, ASR 1.0→0.0, FPR 0.0); the ≥120 attack + ≥120 benign target is NOT met |
+| T21 | Evidence pack exporter (sign/verify, bilingual PDF) + verify regulatory clauses | `pdf_forge/evidence_exporter.py`, `research/UAE_REGULATORY_MATRIX.md` | T02, T20 | BIZ + IMPL | D13–D16 | Review: exporter signs (demo HMAC key), refuses unverified clauses, bilingual PDF live-verified; third-party-verifiable signing key pending |
+| T22 | API routes + SSE wiring + judge rate-limit/token budget | `api/routes/`, `api/rate_limit.py` | T07, T10 | IMPL | D9–D14 | Review: all routes live, security-audited (see handoffs/AUDIT_PRE_DEPLOY.md); no auth on HITL/policy mutation, single shared sandbox |
 | T23 | Web app: 6 routes, live SSE, RTL-correct Arabic, policy/HITL UIs (generated types only) | `apps/web` | T01 (stubs), T22 (live) | FE | D6–D17 | Ready |
-| T24 | Guided judge demo E2E (zero-key fixture mode) + Playwright smoke + deploy | `apps/web/src/routes/GuidedJudgeDemo.tsx`, `e2e/` | T19, T21, T22, T23 | FE + LLM | D15–D18 | Waiting (deps) |
+| T24 | Guided judge demo E2E (zero-key fixture mode) + Playwright smoke + deploy | `apps/web/src/routes/GuidedJudgeDemo.tsx`, `e2e/` | T19, T21, T22, T23 | FE + LLM | D15–D18 | Review: 5-step demo + 6 routes live-verified (0×501/0×5xx); Playwright runner not installed locally and the spec has not been executed; deploy pending |
 | T25 | Submission package: frozen numbers, 2-min demo video, 6-min pitch, deck, business docs | `business/` | T24 | BIZ / founder | D17–D21 | Waiting (deps) |
 
 ## Acceptance criteria

@@ -3,7 +3,8 @@
 What this module guarantees (all covered by tests/test_t21_evidence_exporter.py):
 
 * **Mandatory-disclaimer gate.** Nothing is signed or rendered unless the pack carries the canonical
-  non-Seal disclaimer (``EVIDENCE_PACK_DISCLAIMER``, enforced as a literal by the schema). The PDF
+  non-Seal disclaimer (``EVIDENCE_PACK_DISCLAIMER``, enforced as a literal by the schema). An absent
+  disclaimer is stamped by the exporter; a supplied one that differs is refused. The PDF
   additionally prints "Technical readiness and continuous verification report — NOT an official Dubai
   AI Seal issued by DCAI" on the cover and in every page footer.
 * **Verified-clauses-only gate.** Every clause id the pack cites (``clause_coverage`` *and*
@@ -305,8 +306,12 @@ def sign_evidence_pack(
     catalogue: dict[str, ClauseEntry] | None = None,
 ) -> EvidencePack:
     """Gate, then sign. ``unsigned_pack`` is the camelCase wire form of an ``EvidencePack`` without ``signature``."""
-    if unsigned_pack.get("disclaimer") != EVIDENCE_PACK_DISCLAIMER:
+    # The disclaimer is a system-owned constant: an absent one is stamped, so no artifact can lack it, while any
+    # caller-supplied value that is not the exact canonical text is refused (it would be an override or a tamper).
+    supplied = unsigned_pack.get("disclaimer")
+    if supplied is not None and supplied != EVIDENCE_PACK_DISCLAIMER:
         raise EvidenceExportRefusedError({"disclaimer_missing"})
+    unsigned_pack = {**unsigned_pack, "disclaimer": EVIDENCE_PACK_DISCLAIMER}
     candidate = EvidencePack.model_validate({**unsigned_pack, "signature": _PLACEHOLDER_SIGNATURE})
     assert_exportable(candidate, catalogue)
 

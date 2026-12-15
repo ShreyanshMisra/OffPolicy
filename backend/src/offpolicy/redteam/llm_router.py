@@ -1,8 +1,11 @@
-"""Low-cost, provider-agnostic LLM router.  TASK: T12
+"""Low-cost, provider-agnostic LLM router.  TASK: T12 (+ T22 multi-provider credit adapters)
 
-Providers: gemini | openrouter | openai (plain ``httpx``; ``litellm`` optional via extra `llm`) and
-``none`` — replays recorded fixtures so CI and judges run with zero keys (Invariant I11).
-Enforces per-session token budgets (JUDGE_DEMO_TOKEN_BUDGET) and retries with jitter.
+Providers: gemini | openrouter | openai | mistral | nebius (plain ``httpx``; ``litellm`` optional
+via extra `llm`) and ``none`` — replays recorded fixtures so CI and judges run with zero keys
+(Invariant I11). Mistral and Nebius are OpenAI-compatible with their own base URL
+(``MISTRAL_BASE_URL`` / ``NEBIUS_BASE_URL``). Enforces per-session token budgets
+(JUDGE_DEMO_TOKEN_BUDGET), a strict concurrency cap (LLM_MAX_CONCURRENCY, default 2) and
+retries with jitter on connect errors and HTTP 429.
 """
 
 from __future__ import annotations
@@ -18,6 +21,7 @@ from tempfile import NamedTemporaryFile
 from threading import Lock
 from time import perf_counter
 from typing import Any, Literal, Protocol
+from urllib.parse import urlsplit
 
 import httpx
 import rfc8785
@@ -25,7 +29,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from offpolicy.schemas import JsonObject
 
-LlmProvider = Literal["gemini", "openrouter", "openai", "none"]
+LlmProvider = Literal["gemini", "openrouter", "openai", "mistral", "nebius", "none"]
 LlmRole = Literal["attacker", "target", "quarantined_extractor", "privileged_planner", "judge_advisory"]
 
 
@@ -73,17 +77,29 @@ class LlmProviderError(RuntimeError):
     pass
 
 
-type LiveProvider = Literal["gemini", "openrouter", "openai"]
+type LiveProvider = Literal["gemini", "openrouter", "openai", "mistral", "nebius"]
 
-_PROVIDERS: dict[LiveProvider, tuple[str, str, str]] = {
+# name → (api-key env var, base-URL env var or None, default base URL, default model)
+_PROVIDERS: dict[LiveProvider, tuple[str, str | None, str, str]] = {
     "gemini": (
         "GEMINI_API_KEY",
-        "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        None,
+        "https://generativelanguage.googleapis.com/v1beta/openai",
         "gemini-3.5-flash-lite",
     ),
-    "openrouter": ("OPENROUTER_API_KEY", "https://openrouter.ai/api/v1/chat/completions", "openai/gpt-6-luna"),
-    "openai": ("OPENAI_API_KEY", "https://api.openai.com/v1/chat/completions", "gpt-6-luna"),
+    "openrouter": ("OPENROUTER_API_KEY", None, "https://openrouter.ai/api/v1", "openai/gpt-6-luna"),
+    "openai": ("OPENAI_API_KEY", None, "https://api.openai.com/v1", "gpt-6-luna"),
+    "mistral": ("MISTRAL_API_KEY", "MISTRAL_BASE_URL", "https://api.mistral.ai/v1", "mistral-small-latest"),
+    "nebius": (
+        "NEBIUS_API_KEY",
+        "NEBIUS_BASE_URL",
+        "https://api.studio.nebius.com/v1",
+        "deepseek-ai/DeepSeek-V4.1-Flash",
+    ),
 }
+
+#: providers whose chat-completions endpoint takes ``max_tokens`` instead of ``max_completion_tokens``
+_MAX_TOKENS_PROVIDERS: frozenset[str] = frozenset({"gemini", "mistral", "nebius"})
 
 
 def _completion_body(req: CompletionRequest) -> JsonObject:
@@ -165,18 +181,24 @@ class _Router:
         provider: LlmProvider,
         api_key: str,
         model: str,
+        base_url: str,
         session_budget: int,
         fixture_dir: Path | None,
         record: bool,
         transport: httpx.AsyncBaseTransport | None,
+        max_concurrency: int,
     ) -> None:
+        if max_concurrency < 1:
+            raise ValueError("LLM_MAX_CONCURRENCY must be at least 1")
         self._provider = provider
         self._key = api_key
         self._model = model
+        self._base_url = base_url.rstrip("/") + "/chat/completions"
         self._budget = session_budget
         self._fixture_dir = fixture_dir
         self._record = record
         self._transport = transport
+        self._semaphore = asyncio.Semaphore(max_concurrency)  # strict cap on in-flight live calls
         self._spent: dict[str, int] = {}
         self._exhausted: set[str] = set()
         self._lock = Lock()
@@ -201,12 +223,13 @@ class _Router:
 
     async def _fetch(self, body: JsonObject, key: str) -> _Fixture:
         assert self._provider != "none"
-        _, url, _ = _PROVIDERS[self._provider]
         # Fixed endpoints, no redirects and no ambient proxies.
         async with httpx.AsyncClient(transport=self._transport, timeout=20, trust_env=False) as client:
             for attempt in range(3):
                 try:
-                    response = await client.post(url, headers={"Authorization": f"Bearer {self._key}"}, json=body)
+                    response = await client.post(
+                        self._base_url, headers={"Authorization": f"Bearer {self._key}"}, json=body
+                    )
                 except (httpx.ConnectError, httpx.ConnectTimeout):
                     response = None
                 except httpx.HTTPError:
@@ -214,6 +237,7 @@ class _Router:
 
                 if response is None or response.status_code == 429:
                     if attempt < 2:
+                        # bounded exponential backoff with jitter for connect errors and HTTP 429
                         await asyncio.sleep((0.2 * 2**attempt) + secrets.randbelow(100) / 1000)
                         continue
                     raise _RejectedRequestError("Provider connection or rate limit retries exhausted")
@@ -276,7 +300,7 @@ class _Router:
             self._reserve(req.session_id, fixture.total_tokens)
         else:
             body = {**request, "model": self._model}
-            if self._provider == "gemini":
+            if self._provider in _MAX_TOKENS_PROVIDERS:
                 body["max_tokens"] = body.pop("max_completion_tokens")
             elif self._provider == "openai" and self._model == "gpt-6-luna":
                 body["reasoning_effort"] = "none"
@@ -286,7 +310,8 @@ class _Router:
             reserved = len(rfc8785.dumps(body)) + 64 + (16 * len(req.messages)) + output_limit
             self._reserve(req.session_id, reserved)
             try:
-                fixture = await self._fetch(body, key)
+                async with self._semaphore:  # LLM_MAX_CONCURRENCY: at most N live calls in flight
+                    fixture = await self._fetch(body, key)
             except _RejectedRequestError:
                 self._settle(req.session_id, reserved, 0)
                 raise
@@ -308,27 +333,50 @@ class _Router:
         )
 
 
+def require_secure_base_url(url: str, *, setting: str) -> str:
+    """The API key is sent to this URL as a Bearer token, so refuse plaintext transport and embedded credentials.
+
+    ``https`` is required; plain ``http`` is accepted only for a loopback host (local mock servers).
+    """
+    parts = urlsplit(url)
+    host = parts.hostname or ""
+    loopback = host in ("localhost", "127.0.0.1", "::1")
+    if (
+        not host
+        or parts.username
+        or parts.password
+        or not (parts.scheme == "https" or (parts.scheme == "http" and loopback))
+    ):
+        raise ValueError(f"{setting} must be an https:// URL without embedded credentials")
+    return url
+
+
 def create_llm_router(env: Mapping[str, str | None], *, transport: httpx.AsyncBaseTransport | None = None) -> LlmRouter:
     provider = (env.get("LLM_PROVIDER") or "").strip().lower()
-    if provider not in ("", "none", "gemini", "openrouter", "openai"):
+    if provider not in ("", "none", "gemini", "openrouter", "openai", "mistral", "nebius"):
         raise ValueError("Invalid LLM_PROVIDER")
 
     chosen: LlmProvider = "none"
-    api_key = model = ""
+    api_key = model = base_url = ""
     if provider != "none":
-        for name, (key_var, _, default_model) in _PROVIDERS.items():
+        for name, (key_var, base_var, default_base, default_model) in _PROVIDERS.items():
             key = (env.get(key_var) or "").strip()
             if key and (not provider or provider == name):
                 chosen, api_key = name, key
                 model = (env.get(f"{name.upper()}_MODEL") or "").strip() or default_model
+                override = (env.get(base_var) or "").strip() if base_var else ""
+                base_url = require_secure_base_url(override, setting=str(base_var)) if override else default_base
                 break
 
     budget = int((env.get("JUDGE_DEMO_TOKEN_BUDGET") or "200000").strip())
     if budget <= 0:
         raise ValueError("JUDGE_DEMO_TOKEN_BUDGET must be positive")
+    max_concurrency = int((env.get("LLM_MAX_CONCURRENCY") or "2").strip())
+    if max_concurrency < 1:
+        raise ValueError("LLM_MAX_CONCURRENCY must be at least 1")
     fixture_path = (env.get("LLM_FIXTURE_DIR") or "").strip()
     fixture_dir = Path(fixture_path) if fixture_path else None
     record = (env.get("LLM_RECORD_FIXTURES") or "").strip().lower() in ("true", "1")
     if record and (fixture_dir is None or chosen == "none"):
         raise ValueError("Fixture recording requires a provider key and LLM_FIXTURE_DIR")
-    return _Router(chosen, api_key, model, budget, fixture_dir, record, transport)
+    return _Router(chosen, api_key, model, base_url, budget, fixture_dir, record, transport, max_concurrency)

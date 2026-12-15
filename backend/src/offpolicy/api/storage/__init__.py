@@ -14,6 +14,48 @@ from typing import BinaryIO, Protocol, TypedDict, Unpack, cast
 
 from ..settings import Settings
 
+# Every stored object is content-addressed. Reads accept ONLY this shape on every backend, so nothing else that
+# lives beside the artifacts (the SQLite DB, the audit/evidence signing keys, bench output) can ever be fetched.
+_CONTENT_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*/[a-f0-9]{64}\.[A-Za-z0-9][A-Za-z0-9_.-]*")
+
+#: What the public download endpoint may serve: kind -> allowed extensions (and the fixed media type per extension).
+DOWNLOADABLE_KINDS: dict[str, frozenset[str]] = {"pdf": frozenset({"pdf"}), "evidence": frozenset({"pdf", "json"})}
+DOWNLOAD_MEDIA_TYPES: dict[str, str] = {"pdf": "application/pdf", "json": "application/json"}
+
+
+class ArtifactKeyError(ValueError):
+    """The key is not a servable, content-addressed artifact key."""
+
+
+def is_content_key(key: str) -> bool:
+    return _CONTENT_KEY.fullmatch(key) is not None  # fullmatch: a trailing newline or NUL can never slip past
+
+
+def parse_download_key(key: str) -> tuple[str, str, str]:
+    """Return (kind, sha256, ext) for a key the public endpoint may serve; raise ArtifactKeyError otherwise."""
+    if not is_content_key(key):
+        raise ArtifactKeyError("not a content-addressed artifact key")
+    kind, rest = key.split("/", 1)
+    digest, ext = rest.split(".", 1)
+    if ext not in DOWNLOADABLE_KINDS.get(kind, frozenset()):
+        raise ArtifactKeyError("artifact kind/extension is not downloadable")
+    return kind, digest, ext
+
+
+def read_download(storage: StorageAdapter, key: str) -> tuple[bytes, str, str]:
+    """Fetch a downloadable artifact and prove the bytes are what the key says they are.
+
+    Returns (data, media_type, digest). The digest check also defeats a planted symlink or a swapped file.
+    """
+    _kind, digest, ext = parse_download_key(key)
+    try:
+        data = storage.get(key)
+    except (OSError, ValueError, KeyError) as exc:
+        raise ArtifactKeyError("artifact not found") from exc
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ArtifactKeyError("artifact content does not match its key")
+    return data, DOWNLOAD_MEDIA_TYPES[ext], digest
+
 
 class StorageAdapter(Protocol):
     def put(self, kind: str, ext: str, data: bytes) -> tuple[str, str]:
@@ -36,7 +78,9 @@ class LocalStorage:
         self.root = root.resolve()
 
     def _path(self, key: str) -> Path:
-        p = (self.root / key).resolve()
+        if "\x00" in key or key.startswith(("/", "\\")) or ".." in key.split("/"):
+            raise ValueError("storage key escapes root")
+        p = (self.root / key).resolve()  # resolve() follows symlinks, so a link pointing outside is caught below
         if not p.is_relative_to(self.root) or p == self.root:
             raise ValueError("storage key escapes root")
         return p
@@ -49,6 +93,8 @@ class LocalStorage:
         return key, digest
 
     def get(self, key: str) -> bytes:
+        if not is_content_key(key):
+            raise ValueError("Invalid artifact key")
         return self._path(key).read_bytes()
 
 
@@ -104,7 +150,7 @@ class R2Storage:
         return key, digest
 
     def get(self, key: str) -> bytes:
-        if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*/[a-f0-9]{64}\.[A-Za-z0-9][A-Za-z0-9_.-]*", key) is None:
+        if not is_content_key(key):
             raise ValueError("Invalid R2 artifact key")
         with closing(self._client.get_object(Bucket=self._bucket, Key=key)["Body"]) as body:
             return body.read()

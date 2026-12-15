@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { ApiResult } from "./api";
-import { getHealth } from "./api";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { ApiResult, CallRecord } from "./api";
+import { getCallLog, getHealth, subscribeCallLog } from "./api";
 import { subscribeSession } from "./sse";
 import type { HealthResponse, OffPolicyEvent } from "../types/api";
 
@@ -26,24 +26,57 @@ export function useHealth(intervalMs = 10_000): HealthState {
   return state;
 }
 
-/** Subscribe to a session's live SSE stream, accumulating events. */
-export function useEventStream(sessionId: string | null): { events: OffPolicyEvent[]; clear: () => void } {
+/** Subscribe to a session's live SSE stream, tracking `lastEventId` for Last-Event-ID resume. */
+export function useEventStream(sessionId: string | null): {
+  events: OffPolicyEvent[];
+  lastEventId: number;
+  streamStatus: "idle" | "connecting" | "open" | "closed";
+  clear: () => void;
+  resume: () => void;
+} {
   const [events, setEvents] = useState<OffPolicyEvent[]>([]);
-  const clear = useCallback(() => setEvents([]), []);
-  useEffect(() => {
-    if (!sessionId) return;
+  const [lastEventId, setLastEventId] = useState(-1);
+  const [resumeCursor, setResumeCursor] = useState<number | undefined>(undefined);
+  const [streamStatus, setStreamStatus] = useState<"idle" | "connecting" | "open" | "closed">("idle");
+  const seenIds = useRef<Set<string>>(new Set());
+
+  const clear = useCallback(() => {
+    seenIds.current.clear();
     setEvents([]);
-    const unsub = subscribeSession(sessionId, (e) => setEvents((prev) => [...prev, e]));
+    setLastEventId(-1);
+    setResumeCursor(undefined);
+  }, []);
+
+  const resume = useCallback(() => {
+    setResumeCursor(lastEventId >= 0 ? lastEventId : 0);
+  }, [lastEventId]);
+
+  useEffect(() => {
+    if (!sessionId) {
+      setStreamStatus("idle");
+      return;
+    }
+    const unsub = subscribeSession(sessionId, {
+      lastEventId: resumeCursor,
+      onStatus: setStreamStatus,
+      onEvent: (e) => {
+        if (seenIds.current.has(e.id)) return;
+        seenIds.current.add(e.id);
+        setEvents((prev) => [...prev, e]);
+        setLastEventId((prev) => (e.seq > prev ? e.seq : prev));
+      },
+    });
     return unsub;
-  }, [sessionId]);
-  return { events, clear };
+  }, [sessionId, resumeCursor]);
+
+  return { events, lastEventId, streamStatus, clear, resume };
 }
 
 /** Run an async API call on demand, tracking the typed result. */
 export function useApiAction<T>(): {
   result: ApiResult<T> | null;
   loading: boolean;
-  run: (fn: () => Promise<ApiResult<T>>) => Promise<void>;
+  run: (fn: () => Promise<ApiResult<T>>) => Promise<ApiResult<T>>;
 } {
   const [result, setResult] = useState<ApiResult<T> | null>(null);
   const [loading, setLoading] = useState(false);
@@ -56,6 +89,23 @@ export function useApiAction<T>(): {
       setResult(r);
       setLoading(false);
     }
+    return r;
   }, []);
   return { result, loading, run };
+}
+
+/** Every real API call made by this tab, with its HTTP status (so 501/500s can never hide). */
+export function useCallLog(): readonly CallRecord[] {
+  return useSyncExternalStore(subscribeCallLog, getCallLog);
+}
+
+/** Run `fn` now and then every `ms` while mounted (cleared on unmount). */
+export function usePolling(fn: () => void | Promise<void>, ms: number): void {
+  const latest = useRef(fn);
+  latest.current = fn;
+  useEffect(() => {
+    void latest.current();
+    const id = setInterval(() => void latest.current(), ms);
+    return () => clearInterval(id);
+  }, [ms]);
 }

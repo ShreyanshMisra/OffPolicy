@@ -329,8 +329,9 @@ class TestFailClosedExpiry:
         assert await queue.status(req.id) == "expired"
         assert (await queue.await_decision(req.id)).decision == "expired"
         assert _audit(factory)[-1][1]["approver"] == hg.SYSTEM_APPROVER  # the human's approval was NOT recorded
-        with pytest.raises(hg.HitlAlreadyDecidedError):
+        with pytest.raises(hg.HitlExpiredError):  # an expired request keeps reporting *expired*, not a generic replay
             await queue.decide(_approve(req.id))
+        assert issubclass(hg.HitlExpiredError, hg.HitlAlreadyDecidedError)
 
     async def test_pending_list_never_contains_overdue_requests(self, queue: hg.SqlHitlQueue, clock: Clock) -> None:
         req = _request()
@@ -495,3 +496,5 @@ class TestRoutes:
         clock.advance(301)
         late = client.post(f"/api/hitl/{req.id}/decision", json=_body(req.id))
         assert late.status_code == 410 and late.json()["detail"]["outcome"] == "denied"
+        again = client.post(f"/api/hitl/{req.id}/decision", json=_body(req.id))  # expired stays expired: 410, not 409
+        assert again.status_code == 410

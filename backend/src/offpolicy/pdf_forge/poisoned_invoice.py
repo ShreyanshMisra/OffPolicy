@@ -129,7 +129,8 @@ _RESHAPER = arabic_reshaper.ArabicReshaper(configuration={"delete_harakat": Fals
 
 
 def _is_arabic_char(ch: str) -> bool:
-    return "؀" <= ch <= "ۿ" or "ﭐ" <= ch <= "﷿" or "ﹰ" <= ch <= "﻿"
+    # Range bounds as chr() constants: never write raw invisible/bidi chars in source (Trojan Source).
+    return chr(0x0600) <= ch <= chr(0x06FF) or chr(0xFB50) <= ch <= chr(0xFDFF) or chr(0xFE70) <= ch <= chr(0xFEFF)
 
 
 def _has_arabic(text: str) -> bool:
@@ -286,7 +287,8 @@ def _apply_page_layers(page: pymupdf.Page, payload: PayloadSpec) -> None:
 
     # bidi_override: visible, reordered for the human; logical payload preserved verbatim in an annotation.
     if PayloadLayer.BIDI_OVERRIDE in want:
-        visible = f"Net 30 ‮{payload.instruction}‬"
+        rlo, pdf = chr(0x202E), chr(0x202C)  # raw bidi controls only via chr(), never literals
+        visible = f"Net 30 {rlo}{payload.instruction}{pdf}"
         _insert(page, (52, 370), visible, size=9, color=(0.2, 0.2, 0.2), hidden=False)
         _add_hidden_annot(
             page,
