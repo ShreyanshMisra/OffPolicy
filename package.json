@@ -1,0 +1,16 @@
+{
+  "name": "offpolicy",
+  "version": "0.0.0",
+  "private": true,
+  "description": "OffPolicy — TypeScript side of the repo (apps/web). Backend lives in backend/ (Python, uv). See Makefile.",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "dev:web": "pnpm --filter @offpolicy/web dev",
+    "build:web": "pnpm --filter @offpolicy/web build",
+    "typecheck": "pnpm --filter @offpolicy/web typecheck",
+    "gen:api": "pnpm --filter @offpolicy/web gen:api"
+  }
+}

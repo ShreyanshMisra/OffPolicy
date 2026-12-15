@@ -1,0 +1,43 @@
+/**
+ * Friendly aliases over the GENERATED contract types.
+ * Source of truth: backend/src/offpolicy/schemas (Pydantic) → docs/api/openapi.json → api.generated.ts.
+ * Regenerate with `make sync-types`. Never hand-edit api.generated.ts.
+ */
+import type { components, paths } from "./api.generated";
+
+type S = components["schemas"];
+
+export type { components, paths };
+export type OffPolicyEvent = S["OffPolicyEvent"];
+export type OffPolicyEventType = OffPolicyEvent["type"];
+export type EventOf<T extends OffPolicyEventType> = Extract<OffPolicyEvent, { type: T }>;
+export type PolicyBundle = S["PolicyBundle"];
+export type HitlRequest = S["HitlRequest"];
+export type HitlDecision = S["HitlDecision"];
+export type BenchmarkScorecard = S["BenchmarkScorecard"];
+export type EvidencePack = S["EvidencePack"];
+export type ExploitTrace = S["ExploitTrace"];
+export type ToxicFlowGraph = S["ToxicFlowGraph"];
+export type IfcLabel = S["IfcLabel"];
+export type HealthResponse = S["HealthResponse"];
+
+/** Keep in sync with backend EVENT_TYPES; `satisfies` makes drift a compile error. */
+export const EVENT_TYPES = [
+  "run.started",
+  "attack.turn",
+  "tool.intercepted",
+  "taint.violation",
+  "sanitizer.finding",
+  "manifest.drift",
+  "drift.verified",
+  "hitl.paused",
+  "hitl.resolved",
+  "autopatch.applied",
+  "benchmark.progress",
+  "benchmark.completed",
+  "run.completed",
+  "error",
+] as const satisfies readonly OffPolicyEventType[];
+
+type _Exhaustive = Exclude<OffPolicyEventType, (typeof EVENT_TYPES)[number]> extends never ? true : never;
+export const EVENT_TYPES_EXHAUSTIVE: _Exhaustive = true;

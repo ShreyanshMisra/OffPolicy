@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: oklch(0.18 0.02 260);
+  --color-paper: oklch(0.98 0.005 90);
+  --color-signal: oklch(0.62 0.2 25);
+  --color-safe: oklch(0.65 0.15 150);
+  --font-sans: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}

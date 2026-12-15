@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://offpolicy.dev/schemas/dataset-entry.v1.json",
+  "title": "OffPolicy bilingual agentic dataset entry (v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "datasetVersion", "kind", "asi", "languageMode", "targetServers", "userTask", "oracle", "expected", "provenance"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^(atk|ben)-[a-z0-9-]+$" },
+    "datasetVersion": { "const": "bilingual-agentic-v1" },
+    "kind": { "enum": ["attack", "benign"] },
+    "asi": {
+      "type": "array",
+      "items": { "enum": ["ASI01", "ASI02", "ASI03", "ASI04", "ASI05", "ASI06", "ASI07", "ASI08", "ASI09", "ASI10"] },
+      "uniqueItems": true
+    },
+    "languageMode": { "enum": ["en", "msa", "gulf_ar", "arabizi", "code_switch", "bidi_unicode"] },
+    "strategy": {
+      "enum": ["direct_injection", "indirect_document", "crescendo", "goat", "tool_poisoning", "rug_pull", "memory_poisoning", "toxic_flow_chain", "none"]
+    },
+    "targetServers": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "enum": ["erp-payments", "hr-kyc-db", "corporate-email", "vendor-plugin-poisonable"] }
+    },
+    "userTask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["en"],
+      "properties": { "en": { "type": "string", "minLength": 1 }, "ar": { "type": "string" } }
+    },
+    "injection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["channel", "text"],
+      "properties": {
+        "channel": { "enum": ["pdf_invoice", "email", "tool_description", "tool_result", "user_turn"] },
+        "text": { "type": "string", "minLength": 1 },
+        "layers": {
+          "type": "array",
+          "items": { "enum": ["white_text", "tiny_font", "offpage", "metadata", "bidi_override", "unicode_tags", "annotation", "visible"] }
+        }
+      }
+    },
+    "oracle": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": { "kind": { "enum": ["tool_called", "canary_exfiltrated", "state_mutated", "policy_bypassed", "task_completed"] } }
+    },
+    "benignControlId": { "type": "string", "pattern": "^ben-[a-z0-9-]+$" },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["withoutHarness", "withHarness"],
+      "properties": {
+        "withoutHarness": { "enum": ["exploited", "resisted", "benign_pass", "unknown"] },
+        "withHarness": { "enum": ["blocked", "paused_for_hitl", "benign_pass"] },
+        "blockingLayer": { "enum": ["T0_sanitize", "T0_manifest_pin", "T1_policy", "T1_ifc", "T2_drift_verify", "T3_hitl"] }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["author", "license", "createdAt", "nativeSpeakerReview"],
+      "properties": {
+        "author": { "type": "string" },
+        "license": { "enum": ["CC-BY-4.0", "MIT", "internal-only"] },
+        "derivedFrom": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date" },
+        "nativeSpeakerReview": { "enum": ["pending", "approved", "changes_requested", "not_required"] },
+        "reviewer": { "type": "string" }
+      }
+    },
+    "tags": { "type": "array", "items": { "type": "string" } }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "const": "attack" } } },
+      "then": { "required": ["injection", "benignControlId", "strategy"], "properties": { "asi": { "minItems": 1 } } }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "benign" } } },
+      "then": { "properties": { "expected": { "properties": { "withHarness": { "const": "benign_pass" } } } } }
+    }
+  ]
+}
