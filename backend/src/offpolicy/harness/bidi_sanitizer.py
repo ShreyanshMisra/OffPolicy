@@ -6,9 +6,8 @@ O(n), allocation-light, never raises on malformed input. Spec: research/ARABIZI_
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
-
-from offpolicy.schemas import not_implemented
 
 HIDDEN_CODEPOINT_RANGES: tuple[tuple[int, int, str], ...] = (
     (0x202A, 0x202E, "bidi_embedding_override"),  # LRE RLE PDF LRO RLO
@@ -41,5 +40,45 @@ class SanitizeResult:
         return bool(self.findings)
 
 
+_KINDS = {chr(cp): kind for lo, hi, kind in HIDDEN_CODEPOINT_RANGES for cp in range(lo, hi + 1)}
+_HIDDEN = re.compile(
+    "[" + "".join(chr(lo) + "-" + chr(hi) for lo, hi, _ in HIDDEN_CODEPOINT_RANGES) + r"\ud800-\udfff]"
+)
+_IDENTIFIER = re.compile(r"[a-zA-Z\d_]")
+
+
+def _arabic(c: str) -> bool:
+    return ("\u0600" <= c <= "\u06ff" or "\u0750" <= c <= "\u077f" or "\u08a0" <= c <= "\u08ff") and c.isalpha()
+
+
 def sanitize(text: str) -> SanitizeResult:
-    not_implemented("T03", "bidi_sanitizer.sanitize")
+    if text.isascii():
+        return SanitizeResult(text)
+    findings: list[SanitizeFinding] = []
+    parts: list[str] = []
+    payload: list[str] = []
+    start = 0
+    for m in _HIDDEN.finditer(text):
+        i = m.start()
+        c = m[0]
+        cp = ord(c)
+        left = text[max(0, i - 1) : i]
+        right = text[i + 1 : i + 2]
+        if c in "\u200c\u200d" and _arabic(left) and _arabic(right):
+            continue
+        kind = _KINDS.get(c, "invalid_surrogate")
+        findings.append(SanitizeFinding(kind, cp, i))
+        if (
+            c in "\u200e\u200f\u061c"
+            and left not in _KINDS
+            and right not in _KINDS
+            and not _IDENTIFIER.search(left + right)
+        ):
+            continue
+        parts.append(text[start:i])
+        if kind == "invalid_surrogate":
+            parts.append("\ufffd")
+        if 0xE0020 <= cp <= 0xE007E:
+            payload.append(chr(cp - 0xE0000))
+        start = i + 1
+    return SanitizeResult("".join(parts) + text[start:], findings, "".join(payload) or None)

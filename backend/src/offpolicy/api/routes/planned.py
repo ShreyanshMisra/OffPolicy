@@ -5,10 +5,20 @@ and other agents can code against stable, typed paths (via generated TS). Each r
 
 from __future__ import annotations
 
-from typing import NoReturn
+from functools import lru_cache
+from typing import Annotated, NoReturn
 
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import sessionmaker
 
+from offpolicy.harness.hitl_gate import (
+    HitlAlreadyDecidedError,
+    HitlExpiredError,
+    HitlInvalidDecisionError,
+    HitlNotFoundError,
+    HitlQueue,
+    create_hitl_queue,
+)
 from offpolicy.schemas import (
     AutoPatchDiff,
     BenchmarkScorecard,
@@ -16,10 +26,13 @@ from offpolicy.schemas import (
     ExploitTrace,
     HitlDecision,
     HitlRequest,
+    OffPolicyEvent,
     PolicyBundle,
     ScopeLockToken,
 )
 
+from ..db.session import get_engine
+from ..events import bus
 from ..models import (
     ArenaRunRequest,
     AuditVerifyResponse,
@@ -43,6 +56,20 @@ router = APIRouter(
 
 def _todo(task: str) -> NoReturn:
     raise HTTPException(status_code=501, detail={"error": "not_implemented", "task": task})
+
+
+# T10: process-wide HITL queue over the shared engine; events fan out on the shared SSE bus.
+# Tests replace it with app.dependency_overrides[get_hitl_queue].
+def _publish_event(event: OffPolicyEvent) -> None:
+    bus.publish(event)
+
+
+@lru_cache
+def get_hitl_queue() -> HitlQueue:
+    return create_hitl_queue(sessionmaker(get_engine()), emit=_publish_event)
+
+
+HitlQueueDep = Annotated[HitlQueue, Depends(get_hitl_queue)]
 
 
 @router.post("/demo/start", response_model=SessionCreated, tags=["demo"])
@@ -76,13 +103,26 @@ async def policies_patch(bundle_id: str, diff: AutoPatchDiff) -> PolicyBundle:
 
 
 @router.get("/hitl/pending", response_model=list[HitlRequest], tags=["hitl"])
-async def hitl_pending() -> list[HitlRequest]:
-    _todo("T10")
+async def hitl_pending(queue: HitlQueueDep) -> list[HitlRequest]:
+    # Overdue requests are expired (= denied) before listing, so the queue never shows a dead request.
+    return await queue.pending()
 
 
 @router.post("/hitl/{request_id}/decision", response_model=HitlDecision, tags=["hitl"])
-async def hitl_decide(request_id: str, decision: HitlDecision) -> HitlDecision:
-    _todo("T10")
+async def hitl_decide(request_id: str, decision: HitlDecision, queue: HitlQueueDep) -> HitlDecision:
+    # The path id is authoritative; a body that names a different request is rejected, never re-routed.
+    if decision.request_id != request_id:
+        raise HTTPException(status_code=400, detail={"error": "request_id_mismatch"})
+    try:
+        return await queue.decide(decision)
+    except HitlNotFoundError as exc:
+        raise HTTPException(status_code=404, detail={"error": "hitl_request_not_found"}) from exc
+    except HitlAlreadyDecidedError as exc:
+        raise HTTPException(status_code=409, detail={"error": "hitl_already_decided"}) from exc
+    except HitlExpiredError as exc:
+        raise HTTPException(status_code=410, detail={"error": "hitl_request_expired", "outcome": "denied"}) from exc
+    except HitlInvalidDecisionError as exc:
+        raise HTTPException(status_code=422, detail={"error": "hitl_invalid_decision", "message": str(exc)}) from exc
 
 
 @router.post("/benchmarks/runs", response_model=RunAccepted, tags=["benchmarks"])

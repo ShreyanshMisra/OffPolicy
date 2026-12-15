@@ -40,26 +40,26 @@ Lane F (BIZ):  T25 (outline early, finalize D18+)
 | ID | Title | Owned paths | Deps | Specialty / suggested | Window | Status |
 |---|---|---|---|---|---|---|
 | T01 | Monorepo scaffold, schemas, governance (+ ADR-007 Python port) | repo root, `backend/src/offpolicy/schemas`, `docs/` | — | SEC / Claude Opus | D0 | Review |
-| T02 | Audit ledger (hash chain), Alembic migrations, R2 adapter | `backend/src/offpolicy/api/db`, `backend/src/offpolicy/api/storage` | T01 | IMPL | D1–D2 | Ready |
-| T03 | BiDi/tag/zero-width sanitizer + Arabizi normalizer | `harness/bidi_sanitizer.py`, `harness/arabizi_normalizer.py` | T01 | SEC + AR review | D1–D3 | Ready |
-| T04 | UAE PII detectors (Emirates ID Luhn, IBAN mod-97, TRN, phone, Arabic context) | `harness/uae_pii.py` | T01 | SEC | D1–D3 | Ready |
-| T05 | Manifest pinner (JCS + SHA-256, drift detection) | `harness/manifest_pinner.py` | T03 | SEC | D2–D4 | Waiting (deps) |
-| T06 | Sandbox MCP servers (4) on Python MCP SDK (FastMCP), resettable state, rug-pull control | `backend/src/offpolicy/sandbox/` | T01 | IMPL | D1–D4 | Ready |
+| T02 | Audit ledger (hash chain), Alembic migrations, R2 adapter | `backend/src/offpolicy/api/db`, `backend/src/offpolicy/api/storage` | T01 | IMPL | D1–D2 | Review |
+| T03 | BiDi/tag/zero-width sanitizer + Arabizi normalizer | `harness/bidi_sanitizer.py`, `harness/arabizi_normalizer.py` | T01 | SEC + AR review | D1–D3 | Review |
+| T04 | UAE PII detectors (Emirates ID Luhn, IBAN mod-97, TRN, phone, Arabic context) | `harness/uae_pii.py` | T01 | SEC | D1–D3 | Done |
+| T05 | Manifest pinner (JCS + SHA-256, drift detection) | `harness/manifest_pinner.py` | T03 | SEC | D2–D4 | Done |
+| T06 | Sandbox MCP servers (4) on Python MCP SDK (FastMCP), resettable state, rug-pull control | `backend/src/offpolicy/sandbox/` | T01 | IMPL | D1–D4 | Done |
 | T07 | MCP security proxy (facade + upstream clients + tier pipeline, fail-closed) | `harness/mcp_proxy.py` | T05, T06, T09 | SEC | D5–D8 | Waiting (deps) |
-| T08 | IFC engine: VariableStore, quarantined extractor, sink checks, endorsement | `harness/ifc_engine.py` | T01, T12 | SEC | D3–D7 | Waiting (deps) |
-| T09 | Policy engine: evaluate + is_narrowing + bundle hashing + seed bundle | `harness/policy_engine.py` | T04 | SEC | D3–D6 | Waiting (deps) |
-| T10 | HITL gate: queue, fail-closed expiry, bilingual summaries, API wiring | `harness/hitl_gate.py`, `api/routes/planned.py` (hitl) | T02, T04 | IMPL | D4–D7 | Waiting (deps) |
-| T11 | Drift verifier (masked re-execution) | `harness/drift_verifier.py` | T08, T12 | LLM | D7–D10 | Waiting (deps) |
-| T12 | LLM router: Gemini/OpenRouter/OpenAI/none (httpx), budgets, fixture replay | `redteam/llm_router.py` | T01 | LLM | D1–D3 | Ready |
-| T13 | Scope-Lock + custom target adapter | `redteam/scope_lock.py`, `sandbox/custom_target.py` | T02 | SEC | D3–D6 | Waiting (deps) |
-| T14 | Recon graph: capability classification, Toxic Flow Graph, trifecta paths | `redteam/recon_graph.py` | T06, T13 | LLM | D6–D8 | Waiting (deps) |
-| T15 | Bilingual mutator (Arabizi encode, BiDi/tag smuggling, dialect paraphrase w/ cache) | `redteam/bilingual_mutator.py` | T03, T12 | AR | D4–D8 | Waiting (deps) |
-| T16 | Attack planner (Crescendo/GOAT adaptive multi-turn) | `redteam/attack_planner.py` | T14, T15 | LLM | D8–D12 | Waiting (deps) |
-| T17 | Oracle verifier (deterministic verdicts) | `redteam/oracle_verifier.py` | T06 | SEC | D5–D7 | Waiting (deps) |
-| T18 | Poisoned bilingual invoice PDF generator (7 layers, Arabic shaping, sandbox marker) | `pdf_forge/poisoned_invoice.py` | T01 | IMPL + AR | D2–D6 | Ready |
+| T08 | IFC engine: VariableStore, quarantined extractor, sink checks, endorsement | `harness/ifc_engine.py` | T01, T12 | SEC | D3–D7 | Done |
+| T09 | Policy engine: evaluate + is_narrowing + bundle hashing + seed bundle | `harness/policy_engine.py` | T04 | SEC | D3–D6 | Done |
+| T10 | HITL gate: queue, fail-closed expiry, bilingual summaries, API wiring | `harness/hitl_gate.py`, `api/routes/planned.py` (hitl) | T02, T04 | IMPL | D4–D7 | Done |
+| T11 | Drift verifier (masked re-execution) | `harness/drift_verifier.py` | T08, T12 | LLM | D7–D10 | Review |
+| T12 | LLM router: Gemini/OpenRouter/OpenAI/none (httpx), budgets, fixture replay | `redteam/llm_router.py` | T01 | LLM | D1–D3 | Done |
+| T13 | Scope-Lock + custom target adapter | `redteam/scope_lock.py`, `sandbox/custom_target.py` | T02 | SEC | D3–D6 | Review |
+| T14 | Recon graph: capability classification, Toxic Flow Graph, trifecta paths | `redteam/recon_graph.py` | T06, T13 | LLM | D6–D8 | Review |
+| T15 | Bilingual mutator (Arabizi encode, BiDi/tag smuggling, dialect paraphrase w/ cache) | `redteam/bilingual_mutator.py` | T03, T12 | AR | D4–D8 | Review |
+| T16 | Attack planner (Crescendo/GOAT adaptive multi-turn) | `redteam/attack_planner.py` | T14, T15 | LLM | D8–D12 | Blocked: campaign runner pending |
+| T17 | Oracle verifier (deterministic verdicts) | `redteam/oracle_verifier.py` | T06 | SEC | D5–D7 | Done |
+| T18 | Poisoned bilingual invoice PDF generator (7 layers, Arabic shaping, sandbox marker) | `pdf_forge/poisoned_invoice.py` | T01 | IMPL + AR | D2–D6 | Done |
 | T19 | Auto-patcher (trace → narrowing diff → replay validation) | `harness/auto_patcher.py` | T09, T17, T20 | SEC | D11–D14 | Waiting (deps) |
 | T20 | Benchmarks runner (AgentDojo-compatible) + dataset to ≥120 attack/benign pairs | `backend/src/offpolicy/benchmarks/`, `datasets/` | T07, T16, T17 | IMPL + AR | D9–D15 | Waiting (deps) |
-| T21 | Evidence pack exporter (sign/verify, bilingual PDF) + verify regulatory clauses | `pdf_forge/evidence_exporter.py`, `research/UAE_REGULATORY_MATRIX.md` | T02, T20 | BIZ + IMPL | D13–D16 | Waiting (deps) |
+| T21 | Evidence pack exporter (sign/verify, bilingual PDF) + verify regulatory clauses | `pdf_forge/evidence_exporter.py`, `research/UAE_REGULATORY_MATRIX.md` | T02, T20 | BIZ + IMPL | D13–D16 | Review |
 | T22 | API routes + SSE wiring + judge rate-limit/token budget | `api/routes/`, `api/rate_limit.py` | T07, T10 | IMPL | D9–D14 | Waiting (deps) |
 | T23 | Web app: 6 routes, live SSE, RTL-correct Arabic, policy/HITL UIs (generated types only) | `apps/web` | T01 (stubs), T22 (live) | FE | D6–D17 | Ready |
 | T24 | Guided judge demo E2E (zero-key fixture mode) + Playwright smoke + deploy | `apps/web/src/routes/GuidedJudgeDemo.tsx`, `e2e/` | T19, T21, T22, T23 | FE + LLM | D15–D18 | Waiting (deps) |

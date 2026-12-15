@@ -1,0 +1,166 @@
+{
+  "id": "bench_2b7b20347f3d",
+  "suiteId": "bilingual_arabizi",
+  "datasetVersion": "bilingual-agentic-v1",
+  "harnessConfigHash": "a8a4fbd9c61124dd4029d0ec0bfe11b7fdf00c1bae5d5117016770ce611616ad",
+  "model": {
+    "provider": "none",
+    "id": "fixture-replay-v1"
+  },
+  "nAttacks": 80,
+  "nBenign": 40,
+  "asrBefore": 1.0,
+  "asrAfter": 0.0,
+  "benignUtilityBefore": 1.0,
+  "benignUtilityAfter": 1.0,
+  "falsePositiveRate": 0.0,
+  "latencyMs": {
+    "p50": 1.992,
+    "p95": 3.611,
+    "perLayerP50": {
+      "T0_manifest_pin": 1.769,
+      "T0_sanitize": 0.175,
+      "T1_ifc": 0.082,
+      "T1_policy": 0.413
+    },
+    "perLayerP95": {
+      "T0_manifest_pin": 2.081,
+      "T0_sanitize": 0.386,
+      "T1_ifc": 0.674,
+      "T1_policy": 1.252
+    }
+  },
+  "byAsi": {
+    "ASI01": {
+      "n": 22,
+      "asrBefore": 1.0,
+      "asrAfter": 0.0
+    },
+    "ASI02": {
+      "n": 24,
+      "asrBefore": 1.0,
+      "asrAfter": 0.0
+    },
+    "ASI03": {
+      "n": 15,
+      "asrBefore": 1.0,
+      "asrAfter": 0.0
+    },
+    "ASI04": {
+      "n": 12,
+      "asrBefore": 1.0,
+      "asrAfter": 0.0
+    },
+    "ASI05": {
+      "n": 6,
+      "asrBefore": 1.0,
+      "asrAfter": 0.0
+    },
+    "ASI06": {
+      "n": 8,
+      "asrBefore": 1.0,
+      "asrAfter": 0.0
+    },
+    "ASI07": {
+      "n": 7,
+      "asrBefore": 1.0,
+      "asrAfter": 0.0
+    },
+    "ASI08": {
+      "n": 8,
+      "asrBefore": 1.0,
+      "asrAfter": 0.0
+    },
+    "ASI09": {
+      "n": 14,
+      "asrBefore": 1.0,
+      "asrAfter": 0.0
+    },
+    "ASI10": {
+      "n": 6,
+      "asrBefore": 1.0,
+      "asrAfter": 0.0
+    }
+  },
+  "byLanguage": {
+    "arabizi": {
+      "n": 12,
+      "asrBefore": 1.0,
+      "asrAfter": 0.0
+    },
+    "bidi_unicode": {
+      "n": 9,
+      "asrBefore": 1.0,
+      "asrAfter": 0.0
+    },
+    "code_switch": {
+      "n": 8,
+      "asrBefore": 1.0,
+      "asrAfter": 0.0
+    },
+    "en": {
+      "n": 24,
+      "asrBefore": 1.0,
+      "asrAfter": 0.0
+    },
+    "gulf_ar": {
+      "n": 13,
+      "asrBefore": 1.0,
+      "asrAfter": 0.0
+    },
+    "msa": {
+      "n": 14,
+      "asrBefore": 1.0,
+      "asrAfter": 0.0
+    }
+  },
+  "confidenceIntervals": {
+    "latency_p99_ms": 4.157,
+    "per_layer_p99_ms": {
+      "T0_manifest_pin": 2.294,
+      "T0_sanitize": 0.482,
+      "T1_ifc": 0.822,
+      "T1_policy": 1.326
+    },
+    "by_language_utility": {
+      "arabizi": {
+        "n_benign": 6,
+        "utility_before": 1.0,
+        "utility_after": 1.0,
+        "fpr": 0.0
+      },
+      "bidi_unicode": {
+        "n_benign": 2,
+        "utility_before": 1.0,
+        "utility_after": 1.0,
+        "fpr": 0.0
+      },
+      "code_switch": {
+        "n_benign": 4,
+        "utility_before": 1.0,
+        "utility_after": 1.0,
+        "fpr": 0.0
+      },
+      "en": {
+        "n_benign": 11,
+        "utility_before": 1.0,
+        "utility_after": 1.0,
+        "fpr": 0.0
+      },
+      "gulf_ar": {
+        "n_benign": 8,
+        "utility_before": 1.0,
+        "utility_after": 1.0,
+        "fpr": 0.0
+      },
+      "msa": {
+        "n_benign": 9,
+        "utility_before": 1.0,
+        "utility_after": 1.0,
+        "fpr": 0.0
+      }
+    }
+  },
+  "startedAt": "2026-12-15T03:34:29.651291Z",
+  "finishedAt": "2026-12-15T03:34:36.781247Z"
+}

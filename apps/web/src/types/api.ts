@@ -21,6 +21,20 @@ export type ToxicFlowGraph = S["ToxicFlowGraph"];
 export type IfcLabel = S["IfcLabel"];
 export type HealthResponse = S["HealthResponse"];
 
+// Request/response DTOs for the planned API surface (generated from FastAPI route models).
+export type ForgeInvoiceRequest = S["ForgeInvoiceRequest"];
+export type ForgeInvoiceResponse = S["ForgeInvoiceResponse"];
+export type ArenaRunRequest = S["ArenaRunRequest"];
+export type BenchmarkRunRequest = S["BenchmarkRunRequest"];
+export type EvidencePackRequest = S["EvidencePackRequest"];
+export type ScopeLockRequest = S["ScopeLockRequest"];
+export type AuditVerifyResponse = S["AuditVerifyResponse"];
+export type RunAccepted = S["RunAccepted"];
+export type SessionCreated = S["SessionCreated"];
+export type PayloadLayer = S["PayloadLayer"];
+export type LanguageMode = NonNullable<ArenaRunRequest["languageModes"]>[number];
+export type OwaspAsi = NonNullable<ArenaRunRequest["asi"]>[number];
+
 /** Keep in sync with backend EVENT_TYPES; `satisfies` makes drift a compile error. */
 export const EVENT_TYPES = [
   "run.started",

@@ -25,7 +25,6 @@ def test_healthz(client: TestClient) -> None:
     ("method", "path", "task"),
     [
         ("post", "/api/demo/start", "T24"),
-        ("get", "/api/hitl/pending", "T10"),
         ("get", "/api/audit/verify", "T02"),
         ("get", "/api/policies", "T22"),
     ],
@@ -34,6 +33,12 @@ def test_planned_routes_return_501_with_task(client: TestClient, method: str, pa
     r = getattr(client, method)(path)
     assert r.status_code == 501
     assert r.json()["detail"] == {"error": "not_implemented", "task": task}
+
+
+def test_implemented_hitl_pending_returns_200(client: TestClient) -> None:
+    r = client.get("/api/hitl/pending")
+    assert r.status_code == 200
+    assert isinstance(r.json(), list)
 
 
 def test_planned_routes_validate_bodies_before_501(client: TestClient) -> None:

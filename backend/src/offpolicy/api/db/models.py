@@ -6,7 +6,8 @@ Never UPDATE or DELETE audit rows; verification walks seq 0..n.
 
 from __future__ import annotations
 
-from sqlalchemy import Float, Index, Integer, String, Text
+from sqlalchemy import Float, Index, Integer, LargeBinary, String, Text, event
+from sqlalchemy.engine import Connection
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -24,6 +25,39 @@ class AuditLog(Base):
     at: Mapped[str] = mapped_column(String(40))
     prev_hash: Mapped[str] = mapped_column(String(64))
     hash: Mapped[str] = mapped_column(String(64), unique=True)
+
+
+class AuditSeal(Base):
+    """Independent signed evidence that an audit sequence was appended."""
+
+    __tablename__ = "audit_seals"
+    seq: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
+    alg: Mapped[str] = mapped_column(Text)
+    hash_algorithm: Mapped[str] = mapped_column(Text)
+    key_id: Mapped[str] = mapped_column(Text)
+    signature: Mapped[bytes] = mapped_column(LargeBinary)
+
+
+def protect_audit_tables(target: object, connection: Connection, **_: object) -> None:
+    """Install SQLite protections on existing and fresh tables."""
+    if connection.dialect.name != "sqlite":
+        return
+    for table in ("audit_logs", "audit_seals"):
+        for operation in ("UPDATE", "DELETE"):
+            connection.exec_driver_sql(
+                f"CREATE TRIGGER IF NOT EXISTS {table}_reject_{operation.lower()} "
+                f"BEFORE {operation} ON {table} "
+                "BEGIN SELECT RAISE(ABORT, 'audit tables are append-only'); END"
+            )
+        connection.exec_driver_sql(
+            f"CREATE TRIGGER IF NOT EXISTS {table}_reject_replace BEFORE INSERT ON {table} "  # noqa: S608 — fixed table names
+            f"WHEN EXISTS (SELECT 1 FROM {table} WHERE seq = NEW.seq"
+            + (" OR id = NEW.id OR hash = NEW.hash" if table == "audit_logs" else "")
+            + ") BEGIN SELECT RAISE(ABORT, 'audit tables are append-only'); END"
+        )
+
+
+event.listen(Base.metadata, "after_create", protect_audit_tables)
 
 
 class HitlApproval(Base):
