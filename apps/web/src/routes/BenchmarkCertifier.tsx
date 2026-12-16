@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, downloadArtifact, type ApiResult, type DownloadReport } from "../lib/api";
 import { ASI_TITLES, LANGUAGE_MODES, languageKeys } from "../lib/catalog";
 import type { AuditVerifyResponse, BenchmarkScorecard, EvidenceExportResponse, LanguageMode, OwaspAsi } from "../types/api";
+import { AiucZeroDataPanel } from "../components/AiucZeroDataPanel";
 import { ApiLog } from "../components/ApiLog";
 import { Badge, Button, ErrorState, Panel, Stat } from "../components/ui";
 
@@ -74,6 +75,8 @@ function Scorecard({ card }: { card: BenchmarkScorecard }) {
 
 export default function BenchmarkCertifier() {
   const [cards, setCards] = useState<BenchmarkScorecard[] | null>(null);
+  const [committed, setCommitted] = useState<BenchmarkScorecard | null>(null);
+  const [committedError, setCommittedError] = useState<ApiResult<unknown> | null>(null);
   const [error, setError] = useState<ApiResult<unknown> | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [exported, setExported] = useState<EvidenceExportResponse | null>(null);
@@ -92,6 +95,10 @@ export default function BenchmarkCertifier() {
   }, []);
   useEffect(() => {
     void load();
+    void api.latestBenchmark().then((r) => {
+      if (r.kind === "ok") setCommitted(r.data);
+      else setCommittedError(r);
+    });
   }, [load]);
 
   const launchRun = async () => {
@@ -146,8 +153,25 @@ export default function BenchmarkCertifier() {
 
       {error && <ErrorState result={error} />}
 
+      <Panel eyebrow="Suite A · deterministic (committed report)" title="240-case fixture-replay benchmark">
+        <p className="mb-3 text-xs text-fg-muted">
+          The committed <span className="mono">docs/benchmarks/latest.json</span> report: 120 attacks + 120 benign controls
+          replayed deterministically (<span className="mono">LLM_PROVIDER=none</span>) with the live runtime&apos;s IFC sinks and
+          canary tripwire in the loop. It measures the deterministic harness, not a live model.
+        </p>
+        {committedError && <ErrorState result={committedError} />}
+        {committed === null && !committedError && <p className="mono text-sm text-fg-faint">loading…</p>}
+        <div data-testid="committed-scorecard">{committed && <Scorecard card={committed} />}</div>
+        <p className="mt-4 rounded-lg border border-line-soft bg-surface-2/50 p-3 text-xs text-fg-muted" data-testid="live-slice-note">
+          Suite B, the 30-case live-provider slice (20 attacks + 10 controls per provider), is a separate historical run
+          reported only in <span className="mono">docs/benchmarks/live_multimodel.md</span>. It is not re-run or merged
+          here. Its reported FPR counted every protected intervention, including upstream RPC errors, so treat that figure
+          as an upper bound on the paired FPR (see the W5 backend audit).
+        </p>
+      </Panel>
+
       <Panel
-        eyebrow="Results"
+        eyebrow="Results · runs launched from this console"
         title="Dual-metric scorecards"
         actions={
           <Button variant="ghost" onClick={launchRun} disabled={busy} data-testid="btn-run-benchmark">
@@ -200,6 +224,7 @@ export default function BenchmarkCertifier() {
           </div>
         )}
       </Panel>
+      <AiucZeroDataPanel />
       <ApiLog />
     </div>
   );

@@ -7,6 +7,7 @@ import { getSessionId } from "../lib/session";
 import type { ExploitTrace, LanguageMode, OwaspAsi, ReconResponse, ScopeLockToken } from "../types/api";
 import { ApiLog } from "../components/ApiLog";
 import { EventFeed } from "../components/EventFeed";
+import { SwarmAndMemoryPanels } from "../components/SwarmAndMemoryPanels";
 import { Badge, Button, Chip, ErrorState, Panel, Toggle } from "../components/ui";
 
 type Refusal = { status: number; code: string } | "unexpectedly-issued" | "offline";
@@ -263,6 +264,8 @@ export default function RedTeamArena() {
           )}
         </Panel>
       </div>
+
+      <SwarmAndMemoryPanels />
 
       <Panel eyebrow="Live transcript" title="Session events" className="flex flex-col">
         <EventFeed events={events} live={streamStatus === "open"} />

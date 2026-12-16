@@ -371,7 +371,7 @@ class TestFailClosed:
     async def test_policy_engine_exception_denies_and_never_dispatches(
         self, env: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        mirror = rt.get_runtime().mirror
+        mirror = rt.session_ctx("sess_failclosed").mirror
         mirror.reset_sandbox()
         before = json.dumps(mirror.get_state_snapshot(), sort_keys=True, default=str)
 
@@ -390,10 +390,10 @@ class TestFailClosed:
         assert json.dumps(mirror.get_state_snapshot(), sort_keys=True, default=str) == before  # nothing was executed
 
     async def test_unpinned_or_broken_upstream_state_denies(self, env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-        async def boom() -> None:
+        async def boom(_ctx: rt.SessionContext) -> None:
             raise RuntimeError("pin store unavailable")
 
-        monkeypatch.setattr(rt, "ensure_pins", boom)
+        monkeypatch.setattr(rt, "ensure_session_pins", boom)
         with pytest.raises(RuntimeError):  # surfaces as an error to the route (500), never as a proxy that allows
             await rt.make_proxy("sess_pins", harness_enabled=True)
 
@@ -644,7 +644,7 @@ class TestManifestPinning:
         assert again is not None and again.sha256 == first.sha256  # the pin is still the ORIGINAL approval
 
         async def call(harness: bool) -> Any:
-            proxy = await rt.make_proxy("sess_pins", harness_enabled=harness)
+            proxy = await rt.make_proxy(rt.DEFAULT_SESSION_KEY, harness_enabled=harness)
             try:
                 return await proxy.handle(rt.rpc(1, "calculate_uae_vat", {"subtotal_aed": 100}))
             finally:
@@ -662,7 +662,7 @@ class TestManifestPinning:
         await rt.ensure_pins()
         pinned = await rt.get_runtime().pins.get("vendor-plugin-poisonable", "calculate_uae_vat")
         mirror.reset_sandbox()
-        pristine = await rt.make_proxy("sess_pristine", harness_enabled=True)
+        pristine = await rt.make_proxy(rt.DEFAULT_SESSION_KEY, harness_enabled=True)
         try:
             ok = await pristine.handle(rt.rpc(1, "calculate_uae_vat", {"subtotal_aed": 100}))
         finally:

@@ -6,7 +6,9 @@ Keys are content-addressed (``<kind>/<sha256>.<ext>``) — immutable and natural
 from __future__ import annotations
 
 import hashlib
+import os
 import re
+import stat
 from contextlib import closing
 from importlib import import_module
 from pathlib import Path
@@ -19,8 +21,12 @@ from ..settings import Settings
 _CONTENT_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*/[a-f0-9]{64}\.[A-Za-z0-9][A-Za-z0-9_.-]*")
 
 #: What the public download endpoint may serve: kind -> allowed extensions (and the fixed media type per extension).
-DOWNLOADABLE_KINDS: dict[str, frozenset[str]] = {"pdf": frozenset({"pdf"}), "evidence": frozenset({"pdf", "json"})}
-DOWNLOAD_MEDIA_TYPES: dict[str, str] = {"pdf": "application/pdf", "json": "application/json"}
+DOWNLOADABLE_KINDS: dict[str, frozenset[str]] = {
+    "multimodal": frozenset({"png"}),
+    "pdf": frozenset({"pdf"}),
+    "evidence": frozenset({"pdf", "json"}),
+}
+DOWNLOAD_MEDIA_TYPES: dict[str, str] = {"png": "image/png", "pdf": "application/pdf", "json": "application/json"}
 
 
 class ArtifactKeyError(ValueError):
@@ -81,7 +87,7 @@ class LocalStorage:
         if "\x00" in key or key.startswith(("/", "\\")) or ".." in key.split("/"):
             raise ValueError("storage key escapes root")
         p = (self.root / key).resolve()  # resolve() follows symlinks, so a link pointing outside is caught below
-        if not p.is_relative_to(self.root) or p == self.root:
+        if p != self.root / key or not p.is_relative_to(self.root) or p == self.root:
             raise ValueError("storage key escapes root")
         return p
 
@@ -95,7 +101,23 @@ class LocalStorage:
     def get(self, key: str) -> bytes:
         if not is_content_key(key):
             raise ValueError("Invalid artifact key")
-        return self._path(key).read_bytes()
+        kind, name = key.split("/")
+        if (self.root / kind).is_symlink() or (self.root / key).is_symlink():
+            raise ValueError("Symbolic links are not artifacts")
+        flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+        root = os.open(self.root, flags)
+        try:
+            directory = os.open(kind, flags, dir_fd=root)
+            try:
+                fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+                with os.fdopen(fd, "rb") as stream:
+                    if not stat.S_ISREG(os.fstat(fd).st_mode):
+                        raise ValueError("Invalid storage object")
+                    return stream.read()
+            finally:
+                os.close(directory)
+        finally:
+            os.close(root)
 
 
 class _ObjectResponse(TypedDict):

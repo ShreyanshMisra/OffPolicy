@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
 import os
@@ -86,12 +87,26 @@ def _demo_key(path: Path) -> bytes:
     return path.read_bytes()
 
 
+def ed25519_from_b64(key_b64: str) -> Ed25519Signer:
+    """Load an Ed25519PrivateKey from base64-encoded 32-byte raw seed or PEM/DER PKCS8 bytes."""
+    raw = base64.b64decode(key_b64.strip(), validate=True)
+    if len(raw) == 32:
+        return Ed25519Signer(Ed25519PrivateKey.from_private_bytes(raw))
+    key = load_pem_private_key(raw, password=None)
+    if not isinstance(key, Ed25519PrivateKey):
+        raise ValueError("Expected an Ed25519 private key")
+    return Ed25519Signer(key)
+
+
 def default_signer(database: Path | None) -> SignerBackend:
     if database is None:
         return _MEMORY_SIGNER
 
+    path = database.with_name(f"{database.name}.audit-ed25519.pem")
+    if path.is_symlink():
+        raise ValueError("Invalid audit signing key path")
     try:
-        pem = database.with_name(f"{database.name}.audit-ed25519.pem").read_bytes()
+        pem = path.read_bytes()
     except FileNotFoundError:
         return HmacSha256Signer(_demo_key(database.with_name(f"{database.name}.audit-demo.key")))
 

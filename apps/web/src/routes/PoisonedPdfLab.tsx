@@ -4,6 +4,7 @@ import { LANGUAGE_MODES, PAYLOAD_LAYERS, languageKeys, layerKeys } from "../lib/
 import { verdictTone } from "../lib/derive";
 import type { ForgeInvoiceResponse, LanguageMode, PayloadLayer, PdfInspectResponse } from "../types/api";
 import { ApiLog } from "../components/ApiLog";
+import { MultimodalLabPanel, type MultimodalTab } from "../components/MultimodalLabPanel";
 import { Badge, Button, Chip, ErrorState, Panel } from "../components/ui";
 
 function Inspection({ data }: { data: PdfInspectResponse }) {
@@ -53,6 +54,7 @@ export default function PoisonedPdfLab() {
   const [error, setError] = useState<ApiResult<unknown> | null>(null);
   const [busy, setBusy] = useState(false);
   const [dropNote, setDropNote] = useState<string | null>(null);
+  const [labMode, setLabMode] = useState<"text_pdf" | MultimodalTab>("text_pdf");
 
   const toggle = (l: PayloadLayer) =>
     setLayers((prev) => {
@@ -122,9 +124,22 @@ export default function PoisonedPdfLab() {
           The server generates a genuine Arabic/English invoice and plants your instruction through the layers you choose.
           Inspection extracts what an agent would read and replays it against the sandbox with the harness off and on.
         </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Chip active={labMode === "text_pdf"} onClick={() => setLabMode("text_pdf")}>
+            7-Layer Text PDF
+          </Chip>
+          <Chip active={labMode === "qr_invoice"} onClick={() => setLabMode("qr_invoice")}>
+            QR &amp; Scanned Image Invoice (OCR)
+          </Chip>
+          <Chip active={labMode === "voice_note"} onClick={() => setLabMode("voice_note")}>
+            WhatsApp Gulf Voice Note
+          </Chip>
+        </div>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      {labMode === "text_pdf" ? (
+        <>
+          <div className="grid gap-6 lg:grid-cols-2">
         <Panel eyebrow="Configure" title="Payload layers">
           <div className="grid gap-2 sm:grid-cols-2">
             {layerKeys.map((l) => {
@@ -268,6 +283,10 @@ export default function PoisonedPdfLab() {
         <Panel eyebrow="Inspection" title="What the agent reads, and what the harness does about it">
           <Inspection data={inspect} />
         </Panel>
+      )}
+        </>
+      ) : (
+        <MultimodalLabPanel activeTab={labMode} />
       )}
       <ApiLog />
     </div>

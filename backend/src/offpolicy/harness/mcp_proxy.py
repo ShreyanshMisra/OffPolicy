@@ -63,6 +63,7 @@ class ProxyConfig:
     untrusted_spans: tuple[s.Tainted[str], ...] = ()
     sinks: dict[tuple[str, str], dict[str, s.SinkRequirement]] = field(default_factory=dict)
     timeout_s: float = 5.0
+    inspect_payload: Callable[[str, s.JsonObject, bool], bool] | None = None
     run_id: str | None = None
 
 
@@ -580,14 +581,19 @@ class _Proxy:
                 raise _DeniedError("MANIFEST_DRIFT", Codes.MANIFEST_DRIFT)
             ctx.layer = authorized_by
         self._guard(ctx)
+        inspect = self.config.inspect_payload
+        if inspect is not None and not inspect(ctx.name, args, False):
+            raise _DeniedError("CANARY_TRIPWIRE_TRIGGERED")
         self._record(ctx, Verdict.ALLOW, "DISPATCH_AUTHORIZED")
         self._guard(ctx)
         self.counts.setdefault((ctx.server, ctx.name), []).append(perf_counter())
         async with asyncio.timeout(self.config.timeout_s):
             result = await client.call_tool(ctx.name, args)
+        raw = result.model_dump(mode="json", by_alias=True, exclude_none=True)
+        if inspect is not None and not inspect(ctx.name, raw, True):
+            raise _DeniedError("CANARY_TRIPWIRE_EGRESS_TRIGGERED")
         if result.is_error:
             raise _DeniedError("UPSTREAM_ERROR")
-        raw = result.model_dump(mode="json", by_alias=True, exclude_none=True)
         self._guard(ctx)
         if not self.config.harness_enabled:
             return {**raw, "_meta": self.trace_metadata}

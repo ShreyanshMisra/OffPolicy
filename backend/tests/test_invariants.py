@@ -329,3 +329,30 @@ def test_t21_export_refuses_unverified_clause() -> None:
         evidence_exporter.export_evidence_pack(unsigned)
     assert refused.value.reasons == {"clause_to_be_verified"}
     assert refused.value.offending == (clause,)
+
+
+def test_w5_memory_never_bypasses_origin_lock() -> None:
+    from offpolicy.harness.memory_authority import OriginBoundMemoryStore
+
+    store = OriginBoundMemoryStore()
+    store.record_untrusted_read("first", "fixture")
+    for sid in ("first", "second"):
+        entry = store.write(key="vendor", content="same", session_id=sid, explicit_trusted_override=True).entry
+        assert not store.check_activation(entry.entry_id).allowed
+
+
+def test_w5_memory_replay() -> None:
+    from offpolicy.harness.memory_authority import OriginBoundMemoryStore
+
+    store = OriginBoundMemoryStore()
+    store.record_untrusted_read("s1", "fixture")
+    original = store.write(key="vendor", content="note", session_id="s1").entry
+    eid = original.entry_id
+    token = store.issue_hitl_token(eid, "reviewer")
+    store.endorse_with_hitl(eid, hitl_token=token, approver="reviewer", reason="verified")
+    assert not store.verify_commitment(original)
+    other = store.write(key="other", content="note", session_id="s2").entry
+    store._entries[other.entry_id] = store._entries[eid]
+    assert not store.check_activation(other.entry_id).allowed
+    store.tamper_entry_for_test(eid, origin_commitment="ع")
+    assert not store.check_activation(eid).allowed

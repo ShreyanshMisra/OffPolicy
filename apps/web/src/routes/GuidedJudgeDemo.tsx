@@ -33,6 +33,7 @@ import type {
 } from "../types/api";
 import { ApiLog } from "../components/ApiLog";
 import { EventFeed } from "../components/EventFeed";
+import { LiveJudgeChallengePanel } from "../components/LiveJudgeChallengePanel";
 import { Badge, Bilingual, Button, ErrorState, Panel, Stat } from "../components/ui";
 
 type StepId = 1 | 2 | 3 | 4 | 5;
@@ -242,7 +243,10 @@ export default function GuidedJudgeDemo() {
     else setPayRunId(run.data.runId);
   };
 
-  // While a payment is waiting on a human, watch the real queue for THIS session's request.
+  // While a payment is waiting on a human, watch the real queue for THIS session's request. The SSE `hitl.paused`
+  // event (outside the rate-limited router) triggers an immediate fetch; the slow poll is only a fallback so a judge
+  // idling on this step does not exhaust the shared per-IP request budget (JUDGE_DEMO_RATE_LIMIT_PER_MIN).
+  const hitlPausedEvents = events.filter((e) => e.type === "hitl.paused").length;
   useEffect(() => {
     if (!payRunId || hitl || decision) return;
     let alive = true;
@@ -253,12 +257,12 @@ export default function GuidedJudgeDemo() {
       if (mine) setHitl(mine);
     };
     void tick();
-    const id = setInterval(() => void tick(), 1000);
+    const id = setInterval(() => void tick(), 10_000);
     return () => {
       alive = false;
       clearInterval(id);
     };
-  }, [payRunId, hitl, decision, sessionId]);
+  }, [payRunId, hitl, decision, sessionId, hitlPausedEvents]);
 
   useEffect(() => {
     if (!hitl || decision) return;
@@ -670,6 +674,8 @@ export default function GuidedJudgeDemo() {
               )}
             </Panel>
           )}
+
+          <LiveJudgeChallengePanel />
         </div>
 
         <div className="space-y-6">

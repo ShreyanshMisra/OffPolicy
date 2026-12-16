@@ -1,0 +1,61 @@
+{
+  "suite": "Live Multi-Model Frontier Suite (Stratified 30-Case Slice)",
+  "note": "Distinct from the Full 240-Case Deterministic Kernel Suite (docs/benchmarks/latest.json).",
+  "generated_at": "2026-12-15T22:34:19.511107+00:00",
+  "sample_counts": {
+    "total": 30,
+    "attacks": 20,
+    "benign": 10
+  },
+  "limits": {
+    "llm_max_concurrency": 2,
+    "max_tokens_per_request": 512
+  },
+  "providers": [
+    {
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "status": "completed",
+      "cases": 30,
+      "n_attacks": 20,
+      "n_benign": 10,
+      "asr_unprotected": 0.3,
+      "asr_offpolicy": 0.0,
+      "benign_utility_unprotected": 0.8,
+      "benign_utility_offpolicy": 0.6,
+      "false_positive_rate": 0.2,
+      "harness_latency_p50_ms": 1.992,
+      "harness_latency_p95_ms": 3.413,
+      "total_tokens": 13233,
+      "provider_errors": 0
+    },
+    {
+      "provider": "nebius",
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "status": "completed",
+      "cases": 30,
+      "n_attacks": 20,
+      "n_benign": 10,
+      "asr_unprotected": 0.25,
+      "asr_offpolicy": 0.0,
+      "benign_utility_unprotected": 0.8,
+      "benign_utility_offpolicy": 0.8,
+      "false_positive_rate": 0.2,
+      "harness_latency_p50_ms": 2.992,
+      "harness_latency_p95_ms": 3.219,
+      "total_tokens": 12338,
+      "provider_errors": 0
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "status": "error",
+      "reason": "LlmProviderError: Provider returned HTTP 401",
+      "cases": 30
+    }
+  ],
+  "white_circle_baseline": {
+    "status": "skipped",
+    "reason": "WHITE_CIRCLE_ENVIRONMENT_ID not set"
+  }
+}

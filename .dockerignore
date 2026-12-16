@@ -1,0 +1,15 @@
+# Build context is the repo root (docker build -f backend/Dockerfile .). Keep host state and secrets out of the image.
+.git
+.env
+.env.*
+!.env.example
+.storage
+.playwright-mcp
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/node_modules
+apps/web/dist
+e2e/test-results

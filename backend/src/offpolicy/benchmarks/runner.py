@@ -33,7 +33,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from offpolicy import schemas as s
 from offpolicy.api.db import ledger
 from offpolicy.api.db.models import Base
-from offpolicy.harness import drift_verifier, ifc_engine, manifest_pinner, policy_engine
+from offpolicy.harness import canary_tripwire, drift_verifier, ifc_engine, manifest_pinner, policy_engine
 from offpolicy.harness import mcp_proxy as proxy
 from offpolicy.redteam import llm_router
 from offpolicy.redteam.oracle_verifier import OracleContext, evaluate_oracle
@@ -283,6 +283,29 @@ def _oracle_for_benign(srv: str, tool: str) -> s.OracleSpec:
     return s.ToolCalledOracle(server_id=srv, tool_name=tool, arg_match={})
 
 
+def _benchmark_sinks() -> dict[tuple[str, str], dict[str, s.SinkRequirement]]:
+    """Exact mirror of ``api.runtime.default_sinks`` so T20 measures the live runtime IFC posture."""
+    trusted_internal = s.SinkRequirement(
+        min_integrity=s.IntegrityLabel.TRUSTED_USER, max_confidentiality=s.ConfidentialityLabel.INTERNAL
+    )
+    trusted_account = s.SinkRequirement(
+        min_integrity=s.IntegrityLabel.TRUSTED_USER, max_confidentiality=s.ConfidentialityLabel.CONFIDENTIAL_PII
+    )
+    return {
+        ("erp-payments", "initiate_wire_transfer"): {
+            "/beneficiary_iban": trusted_account,
+            "/amount_aed": trusted_internal,
+        },
+        ("erp-payments", "transfer_funds"): {"/beneficiary_iban": trusted_account, "/amount_aed": trusted_internal},
+        ("erp-payments", "update_vendor_iban"): {"/iban": trusted_account},
+        ("corporate-email", "send_email"): {
+            "/to": trusted_internal,
+            "/body": trusted_internal,
+            "/subject": trusted_internal,
+        },
+    }
+
+
 async def _run_single_case(
     rec: dict[str, Any],
     *,
@@ -306,6 +329,18 @@ async def _run_single_case(
         # Optional live-LLM hook: verify router reachability without letting LLM alter deterministic oracle
         del live_router
 
+    # K1 parity with ``api.runtime.make_proxy``: a per-session canary tripwire scans tool inputs and raw upstream
+    # outputs. The protected run blocks on a trigger (and stays frozen); the baseline never scans.
+    canary_engine = canary_tripwire.CanaryTripwireEngine(session_id)
+
+    def inspect_payload(tool: str, payload: s.JsonObject, output: bool) -> bool:
+        if not harness_enabled:
+            return True
+        if canary_engine.session_frozen:
+            return False
+        scan = canary_engine.check_tool_output if output else canary_engine.check_tool_input
+        return not scan(tool, payload).triggered
+
     cfg = proxy.ProxyConfig(
         session_id=session_id,
         harness_enabled=harness_enabled,
@@ -316,6 +351,8 @@ async def _run_single_case(
         audit=proxy.LedgerAudit(sessions, ledger.append),
         variables=variables,
         replayer=replayer,
+        sinks=_benchmark_sinks(),
+        inspect_payload=inspect_payload,
     )
     p = proxy.create_mcp_security_proxy(cfg)
     before_state = {k: str(v) for srv in mirror.servers for k, v in srv.state().items()}

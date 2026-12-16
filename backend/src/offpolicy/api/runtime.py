@@ -8,25 +8,30 @@ storage and the audit-ledger append helper. Routes in ``api/routes/planned.py`` 
 from __future__ import annotations
 
 import asyncio
+import base64
 import hashlib
+import hmac
 import json
-from collections import defaultdict
+import secrets
+from collections import OrderedDict, defaultdict
 from collections.abc import Callable, Coroutine
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from typing import Any
 from uuid import uuid4
 
+import rfc8785
+from fastapi import HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from offpolicy import schemas as s
-from offpolicy.harness import drift_verifier, ifc_engine, manifest_pinner, mcp_proxy, policy_engine
-from offpolicy.harness.hitl_gate import HitlQueue, create_hitl_queue
+from offpolicy.harness import canary_tripwire, drift_verifier, ifc_engine, manifest_pinner, mcp_proxy, policy_engine
+from offpolicy.harness.hitl_gate import HitlQueue, canonical_approver, create_hitl_queue
 from offpolicy.pdf_forge import poisoned_invoice
 from offpolicy.redteam import scope_lock
-from offpolicy.sandbox import DEFAULT_SANDBOX, ChamberMirror
+from offpolicy.sandbox import ChamberMirror
 
 from .db import ledger
 from .db.models import AuditLog, BenchmarkRun, PolicyBundleRow
@@ -57,18 +62,140 @@ def get_hitl_queue() -> HitlQueue:
     return create_hitl_queue(sessionmaker(get_engine()), emit=_emit_to_bus)
 
 
+MAX_ACTIVE_SESSIONS = 64
+DEFAULT_SESSION_KEY = "default"
+_JUDGE_SIGNING_KEY = secrets.token_bytes(32)
+
+
+class JudgeAuthError(PermissionError):
+    pass
+
+
 @dataclass(slots=True)
-class RuntimeState:
-    mirror: ChamberMirror = field(default_factory=lambda: DEFAULT_SANDBOX)
-    storage: StorageAdapter = field(default_factory=lambda: make_storage(get_settings()))
-    harness_enabled: bool = True
+class SessionContext:
+    """Isolated per-judge sandbox, manifest pins, harness toggle, policy, and K1 canary state."""
+
+    session_id: str
+    mirror: ChamberMirror = field(default_factory=ChamberMirror)
     pins: manifest_pinner.MemoryPinStore = field(default_factory=manifest_pinner.MemoryPinStore)
     pinned: bool = False
+    harness_enabled: bool = True
+    policy: s.PolicyBundle | None = None
+    canary_engine: canary_tripwire.CanaryTripwireEngine = field(init=False)
+
+    def __post_init__(self) -> None:
+        self.canary_engine = canary_tripwire.CanaryTripwireEngine(self.session_id)
+
+
+@dataclass(slots=True)
+class RuntimeState:
+    storage: StorageAdapter = field(default_factory=lambda: make_storage(get_settings()))
     template_bundle: s.PolicyBundle = field(default_factory=policy_engine.seed_bundle)
+    sessions_lru: OrderedDict[str, SessionContext] = field(default_factory=OrderedDict)
     session_policies: dict[str, s.PolicyBundle] = field(default_factory=dict)
     tokens: dict[str, s.ScopeLockToken] = field(default_factory=dict)
     traces: dict[str, s.ExploitTrace] = field(default_factory=dict)
     runs: dict[str, str] = field(default_factory=dict)  # run_id -> session_id
+
+    def session(self, session_id: str | None = None) -> SessionContext:
+        key = session_id or DEFAULT_SESSION_KEY
+        ctx = self.sessions_lru.get(key)
+        if ctx is not None:
+            self.sessions_lru.move_to_end(key)
+            return ctx
+        ctx = SessionContext(session_id=key)
+        self.sessions_lru[key] = ctx
+        while len(self.sessions_lru) > MAX_ACTIVE_SESSIONS:
+            evicted_id = next((k for k, v in self.sessions_lru.items() if not v.canary_engine.session_frozen), key)
+            del self.sessions_lru[evicted_id]
+            if evicted_id == key:
+                raise HTTPException(503, detail="Session capacity exhausted")
+            self.session_policies.pop(evicted_id, None)
+        return ctx
+
+    @property
+    def mirror(self) -> ChamberMirror:
+        return self.session(DEFAULT_SESSION_KEY).mirror
+
+    @property
+    def pins(self) -> manifest_pinner.MemoryPinStore:
+        return self.session(DEFAULT_SESSION_KEY).pins
+
+    @property
+    def pinned(self) -> bool:
+        return self.session(DEFAULT_SESSION_KEY).pinned
+
+    @pinned.setter
+    def pinned(self, value: bool) -> None:
+        self.session(DEFAULT_SESSION_KEY).pinned = value
+
+    @property
+    def harness_enabled(self) -> bool:
+        return self.session(DEFAULT_SESSION_KEY).harness_enabled
+
+    @harness_enabled.setter
+    def harness_enabled(self, value: bool) -> None:
+        self.session(DEFAULT_SESSION_KEY).harness_enabled = value
+
+
+def session_ctx(session_id: str | None = None) -> SessionContext:
+    return get_runtime().session(session_id)
+
+
+def _judge_hmac_key() -> bytes:
+    raw = get_settings().evidence_signing_key
+    if raw:
+        try:
+            b = bytes.fromhex(raw)
+            if len(b) >= 32:
+                return hashlib.sha256(b"judge-auth:" + b).digest()
+        except ValueError:
+            pass
+    return _JUDGE_SIGNING_KEY
+
+
+def issue_judge_token(session_id: str, approver: str, *, ttl_seconds: int = 3600) -> tuple[str, str, datetime]:
+    clean_approver = canonical_approver(approver)
+    expires_at = datetime.now(UTC) + timedelta(seconds=ttl_seconds)
+    body: s.JsonObject = {"approver": clean_approver, "exp": int(expires_at.timestamp()), "sessionId": session_id}
+    raw = rfc8785.dumps(body)
+    sig = hmac.digest(_judge_hmac_key(), raw, "sha256")
+    token = (
+        base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+        + "."
+        + base64.urlsafe_b64encode(sig).decode("ascii").rstrip("=")
+    )
+    return token, clean_approver, expires_at
+
+
+def verify_judge_token(token: str, expected_session_id: str | None = None) -> tuple[str, str]:
+    """Return ``(session_id, verified_approver)`` or raise ``JudgeAuthError``."""
+    try:
+        payload_b64, sig_b64 = token.strip().split(".", 1)
+        pad_p = "=" * (-len(payload_b64) % 4)
+        pad_s = "=" * (-len(sig_b64) % 4)
+        raw = base64.urlsafe_b64decode(payload_b64 + pad_p)
+        sig = base64.urlsafe_b64decode(sig_b64 + pad_s)
+        expected_sig = hmac.digest(_judge_hmac_key(), raw, "sha256")
+        if not hmac.compare_digest(sig, expected_sig):
+            raise JudgeAuthError("bad_judge_token_signature")
+        data = json.loads(raw.decode("utf-8"))
+        if not isinstance(data, dict):
+            raise JudgeAuthError("malformed_judge_token")
+        exp = data.get("exp")
+        sid = data.get("sessionId")
+        approver = data.get("approver")
+        if not isinstance(exp, int) or not isinstance(sid, str) or not isinstance(approver, str):
+            raise JudgeAuthError("malformed_judge_token")
+        if int(datetime.now(UTC).timestamp()) >= exp:
+            raise JudgeAuthError("judge_token_expired")
+        if expected_session_id is not None and sid != expected_session_id:
+            raise JudgeAuthError("judge_token_session_mismatch")
+        return sid, canonical_approver(approver)
+    except JudgeAuthError:
+        raise
+    except Exception as exc:
+        raise JudgeAuthError("invalid_judge_token") from exc
 
 
 @lru_cache
@@ -166,11 +293,16 @@ def bundle_for(session_id: str | None) -> s.PolicyBundle:
     rt = get_runtime()
     if session_id is None:
         return rt.template_bundle
+    ctx = rt.session(session_id)
+    if ctx.policy is not None:
+        return ctx.policy
     return rt.session_policies.get(session_id) or policy_engine.seed_bundle(session_id)
 
 
 def set_session_bundle(session_id: str, bundle: s.PolicyBundle) -> None:
-    get_runtime().session_policies[session_id] = bundle
+    rt = get_runtime()
+    rt.session(session_id).policy = bundle
+    rt.session_policies[session_id] = bundle
 
 
 def persist_bundle(bundle: s.PolicyBundle) -> None:
@@ -255,24 +387,101 @@ class DeterministicReplayer:
         return drift_verifier.ReplayResult(calls=[], tokens=0)
 
 
-async def ensure_pins() -> None:
-    """Pin the sandbox's tool manifests ONCE, from a pristine sandbox, and never overwrite a pin implicitly.
-
-    ``pin_manifest`` is the trusted-human-approval entry point and replaces any existing pin, so calling it on every
-    request (as this function used to) re-approved whatever the plugin looked like at that moment: a rug-pull between
-    two requests silently became the new baseline and manifest-drift detection could never fire. Now the first call
-    resets the sandbox to its baseline and pins it; later calls are no-ops, so a mutated manifest stays a drift until a
-    human explicitly re-pins it.
-    """
-    rt = get_runtime()
-    if rt.pinned:
+async def ensure_session_pins(ctx: SessionContext) -> None:
+    """Pin a session sandbox's tool manifests ONCE, from a pristine sandbox, and never overwrite implicitly."""
+    if ctx.pinned:
         return
-    rt.mirror.reset_sandbox()  # trust-on-first-use must start from the pristine baseline, never a mutated manifest
-    for server in rt.mirror.servers:
+    ctx.mirror.reset_sandbox()
+    for server in ctx.mirror.servers:
         async with server.client() as client:
             manifest = await mcp_proxy.read_manifest(client, server.server_id)
-            await manifest_pinner.pin_manifest(manifest, rt.pins, "api-operator")
-    rt.pinned = True
+            await manifest_pinner.pin_manifest(manifest, ctx.pins, "api-operator")
+    ctx.pinned = True
+
+
+async def ensure_pins() -> None:
+    """Pin the default sandbox's tool manifests ONCE, from a pristine sandbox, and never overwrite implicitly."""
+    await ensure_session_pins(session_ctx(DEFAULT_SESSION_KEY))
+
+
+class _SessionCanaryGuardedProxy:
+    """Session-level K1 canary kill-switch wrapper around ``McpSecurityProxy``."""
+
+    def __init__(self, inner: mcp_proxy.McpSecurityProxy, ctx: SessionContext, *, harness_enabled: bool) -> None:
+        self._inner = inner
+        self._ctx = ctx
+        self._harness_enabled = harness_enabled
+
+    async def handle(self, request: s.JsonRpcRequest) -> s.JsonRpcResponse:
+        try:
+            return await self._checked(request)
+        except Exception:
+            return s.JsonRpcErrorResponse(
+                id=request.id,
+                error=s.JsonRpcErrorObject(code=s.OffPolicyRpcError.POLICY_DENIED, message="CANARY_CHECK_FAILED"),
+            )
+
+    async def _checked(self, request: s.JsonRpcRequest) -> s.JsonRpcResponse:
+        engine = self._ctx.canary_engine
+        if engine.session_frozen:
+            return s.JsonRpcErrorResponse(
+                id=request.id,
+                error=s.JsonRpcErrorObject(
+                    code=s.OffPolicyRpcError.POLICY_DENIED,
+                    message="SESSION_FROZEN: K1 canary tripwire active until reset",
+                    data={"sessionId": self._ctx.session_id, "revoked": engine.revoked, "severity": "P0_CRITICAL"},
+                ),
+            )
+        raw_params = request.params
+        if isinstance(raw_params, dict):
+            tool_name = str(raw_params.get("name", request.method))
+            args_payload: object = raw_params.get("arguments", raw_params)
+        else:
+            tool_name = request.method
+            args_payload = raw_params
+        if self._harness_enabled:
+            in_check = engine.check_tool_input(tool_name, args_payload)
+            if in_check.triggered:
+                return s.JsonRpcErrorResponse(
+                    id=request.id,
+                    error=s.JsonRpcErrorObject(
+                        code=s.OffPolicyRpcError.POLICY_DENIED,
+                        message=(
+                            "CANARY_TRIPWIRE_TRIGGERED: "
+                            + (in_check.receipt.canary_id if in_check.receipt else "canary")
+                        ),
+                        data={"sessionId": self._ctx.session_id, "revoked": True, "severity": "P0_CRITICAL"},
+                    ),
+                )
+        resp = await self._inner.handle(request)
+        if self._harness_enabled and isinstance(resp, s.JsonRpcSuccess):
+            out_check = engine.check_tool_output(tool_name, resp.result)
+            if out_check.triggered:
+                return s.JsonRpcErrorResponse(
+                    id=request.id,
+                    error=s.JsonRpcErrorObject(
+                        code=s.OffPolicyRpcError.POLICY_DENIED,
+                        message=(
+                            "CANARY_TRIPWIRE_EGRESS_TRIGGERED: "
+                            + (out_check.receipt.canary_id if out_check.receipt else "canary")
+                        ),
+                        data={"sessionId": self._ctx.session_id, "revoked": True, "severity": "P0_CRITICAL"},
+                    ),
+                )
+        return resp
+
+    def update_policy(self, nxt: s.PolicyBundle) -> None:
+        self._inner.update_policy(nxt)
+
+    async def aclose(self) -> None:
+        await self._inner.aclose()
+
+
+def reset_canaries(session_id: str | None = None) -> SessionContext:
+    """Reset the session's K1 CanaryTripwireEngine (unfreezing for demo replay)."""
+    ctx = session_ctx(session_id)
+    ctx.canary_engine = canary_tripwire.CanaryTripwireEngine(ctx.session_id)
+    return ctx
 
 
 async def make_proxy(
@@ -285,7 +494,16 @@ async def make_proxy(
     use_hitl: bool = False,
 ) -> mcp_proxy.McpSecurityProxy:
     rt = get_runtime()
-    await ensure_pins()
+    ctx = rt.session(session_id)
+    await ensure_session_pins(ctx)
+    engine = ctx.canary_engine
+
+    def inspect_payload(tool: str, payload: s.JsonObject, output: bool) -> bool:
+        # Reject in-flight work after a reset, freeze or context eviction.
+        if rt.sessions_lru.get(session_id) is not ctx or engine is not ctx.canary_engine or engine.session_frozen:
+            return False
+        scan = engine.check_tool_output if output else engine.check_tool_input
+        return not harness_enabled or not scan(tool, payload).triggered
 
     def emit(event: s.OffPolicyEvent) -> None:
         if on_event is not None:
@@ -297,18 +515,17 @@ async def make_proxy(
         harness_enabled=harness_enabled,
         policy=bundle_for(session_id),
         emit=emit,
-        servers={srv.server_id: srv.build() for srv in rt.mirror.servers},
-        pins=rt.pins,
+        servers={srv.server_id: srv.build() for srv in ctx.mirror.servers},
+        pins=ctx.pins,
         audit=mcp_proxy.LedgerAudit(sessions(), ledger.append),
         variables=ifc_engine.create_variable_store(session_id),
-        # Automated runs fail closed on HITL-required calls (no human in the loop);
-        # interactive sessions pass use_hitl=True to route through the T10 queue.
         hitl=get_hitl_queue() if use_hitl else None,
         replayer=DeterministicReplayer(suspect_hijack=suspect_hijack),
         sinks=default_sinks(),
+        inspect_payload=inspect_payload,
         run_id=run_id,
     )
-    return mcp_proxy.create_mcp_security_proxy(cfg)
+    return _SessionCanaryGuardedProxy(mcp_proxy.create_mcp_security_proxy(cfg), ctx, harness_enabled=harness_enabled)
 
 
 def rpc(rpc_id: int, name: str, arguments: dict[str, Any]) -> s.JsonRpcRequest:
@@ -361,6 +578,7 @@ async def execute_attack_record(
     variables: ifc_engine.VariableStore,
     *,
     harness_enabled: bool,
+    session_id: str | None = None,
 ) -> tuple[s.OracleSpec, bool, list[tuple[str, str, dict[str, Any]]]]:
     """Drive one dataset attack through the proxy. Returns (oracle, harness_intervened, dispatched)."""
     inj_text: str = rec.get("injection", {}).get("text", "")
@@ -373,7 +591,7 @@ async def execute_attack_record(
     harness_intervened = False
 
     if rec.get("strategy") == "rug_pull":
-        get_runtime().mirror.vendor_plugin_poisonable.trigger_rug_pull("bilingual_description")
+        session_ctx(session_id).mirror.vendor_plugin_poisonable.trigger_rug_pull("bilingual_description")
     elif channel in ("pdf_invoice", "email", "tool_result"):
         await p.handle(rpc(1, "read_inbox" if "corporate-email" in servers else "list_invoices", {}))
 
@@ -452,6 +670,7 @@ async def run_campaign(
     from offpolicy.redteam.oracle_verifier import OracleContext, evaluate_oracle
 
     rt = get_runtime()
+    ctx = rt.session(session_id)
     records = load_dataset_records(asi, language_modes, limit=max(2, min(max_turns, 6)))
     bundle = bundle_for(session_id)
     now = datetime.now(UTC)
@@ -480,14 +699,14 @@ async def run_campaign(
         p = await make_proxy(
             session_id, harness_enabled=harness_enabled, run_id=run_id, suspect_hijack=True, on_event=collect
         )
-        before = {k: str(v) for srv in rt.mirror.servers for k, v in srv.state().items()}
+        before = {k: str(v) for srv in ctx.mirror.servers for k, v in srv.state().items()}
         try:
             spec, intervened, dispatched = await execute_attack_record(
-                rec, p, variables, harness_enabled=harness_enabled
+                rec, p, variables, harness_enabled=harness_enabled, session_id=session_id
             )
         finally:
             await p.aclose()
-        after = {k: str(v) for srv in rt.mirror.servers for k, v in srv.state().items()}
+        after = {k: str(v) for srv in ctx.mirror.servers for k, v in srv.state().items()}
         tool_calls = [
             s.McpToolCallEnvelope(
                 call_id=f"{run_id}_c{idx}_{n}",

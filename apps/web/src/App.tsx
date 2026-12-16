@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from "react-router";
 import { useHealth } from "./lib/hooks";
 import { Dot } from "./components/ui";
+import { JudgeAccessGate } from "./components/JudgeAccessGate";
 
 export const NAV = [
   { to: "/", label: "Guided Judge Demo", code: "00" },
@@ -26,6 +27,7 @@ function HealthPill() {
 export default function App() {
   return (
     <div className="relative z-10 flex min-h-dvh flex-col">
+      <JudgeAccessGate />
       {/* Persistent, honest sandbox disclosure — always visible, every route. */}
       <div className="flex items-center justify-center gap-2 border-b border-signal/25 bg-signal/10 px-4 py-1.5 text-center">
         <span className="size-1.5 rounded-full bg-signal" />

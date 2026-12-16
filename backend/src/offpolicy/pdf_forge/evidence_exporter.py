@@ -49,7 +49,7 @@ from reportlab.pdfgen import canvas
 from sqlalchemy.orm import Session
 
 from offpolicy.api.db import ledger
-from offpolicy.api.db.signing import HmacSha256Signer, SignatureHeader, SignerBackend, default_signer
+from offpolicy.api.db.signing import HmacSha256Signer, SignatureHeader, SignerBackend, default_signer, ed25519_from_b64
 from offpolicy.api.settings import get_settings
 from offpolicy.harness.bidi_sanitizer import sanitize
 from offpolicy.schemas import (
@@ -268,12 +268,15 @@ class Ed25519PublicVerifier:
 
 
 def default_evidence_signer() -> SignerBackend:
-    """Zero-key friendly default: ``EVIDENCE_SIGNING_KEY`` (hex HMAC key) if set, else a persisted key beside
-    ``.storage`` (Ed25519 if ``evidence-signing.audit-ed25519.pem`` exists, otherwise a generated HMAC demo key).
-    Kept separate from the audit-ledger key (key separation)."""
+    """Prefer ``OFFPOLICY_ED25519_PRIVATE_KEY_B64`` if configured, then ``EVIDENCE_SIGNING_KEY`` (hex HMAC),
+    else a persisted key beside ``.storage`` (Ed25519 PEM or generated HMAC demo key)."""
     settings = get_settings()
-    if settings.evidence_signing_key:
-        return HmacSha256Signer(bytes.fromhex(settings.evidence_signing_key))
+    ed_key = getattr(settings, "offpolicy_ed25519_private_key_b64", None)
+    if ed_key:
+        return ed25519_from_b64(ed_key)
+    ev_key = getattr(settings, "evidence_signing_key", None)
+    if ev_key:
+        return HmacSha256Signer(bytes.fromhex(ev_key))
     settings.storage_local_dir.mkdir(parents=True, exist_ok=True)
     return default_signer(settings.storage_local_dir / "evidence-signing")
 

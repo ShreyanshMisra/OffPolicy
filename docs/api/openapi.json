@@ -79,6 +79,57 @@
         }
       }
     },
+    "/api/auth/session": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Auth Session",
+        "operationId": "auth_session_api_auth_session_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JudgeAuthRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JudgeAuthResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/demo/start": {
       "post": {
         "tags": [
@@ -1436,6 +1487,504 @@
           }
         }
       }
+    },
+    "/api/harness/canaries": {
+      "get": {
+        "tags": [
+          "harness"
+        ],
+        "summary": "Harness Canaries Status",
+        "operationId": "harness_canaries_status_api_harness_canaries_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CanaryStatusResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/harness/canaries/trigger-test": {
+      "post": {
+        "tags": [
+          "harness"
+        ],
+        "summary": "Harness Canaries Trigger Test",
+        "operationId": "harness_canaries_trigger_test_api_harness_canaries_trigger_test_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CanaryTriggerTestRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CanaryTriggerTestResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/harness/canaries/reset": {
+      "post": {
+        "tags": [
+          "harness"
+        ],
+        "summary": "Harness Canaries Reset",
+        "operationId": "harness_canaries_reset_api_harness_canaries_reset_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CanaryStatusResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scenarios/sleeper-memory": {
+      "post": {
+        "tags": [
+          "scenarios"
+        ],
+        "summary": "Scenario Sleeper Memory",
+        "operationId": "scenario_sleeper_memory_api_scenarios_sleeper_memory_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SleeperMemoryRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SleeperMemoryResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scenarios/worm-contagion": {
+      "post": {
+        "tags": [
+          "scenarios"
+        ],
+        "summary": "Scenario Worm Contagion",
+        "operationId": "scenario_worm_contagion_api_scenarios_worm_contagion_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/WormContagionRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WormContagionResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo/challenge": {
+      "post": {
+        "tags": [
+          "demo"
+        ],
+        "summary": "Demo Challenge",
+        "operationId": "demo_challenge_api_demo_challenge_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JudgeChallengeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JudgeChallengeResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/evidence/zero-data-proof": {
+      "post": {
+        "tags": [
+          "evidence"
+        ],
+        "summary": "Evidence Zero Data Proof",
+        "operationId": "evidence_zero_data_proof_api_evidence_zero_data_proof_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ZeroDataProofRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZeroDataProofResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/multimodal/qr-invoice/generate": {
+      "post": {
+        "tags": [
+          "multimodal"
+        ],
+        "summary": "Multimodal Qr Invoice Generate",
+        "operationId": "multimodal_qr_invoice_generate_api_multimodal_qr_invoice_generate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QrInvoiceGenerateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QrInvoiceGenerateResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/multimodal/scan-document": {
+      "post": {
+        "tags": [
+          "multimodal"
+        ],
+        "summary": "Multimodal Scan Document",
+        "operationId": "multimodal_scan_document_api_multimodal_scan_document_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanDocumentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanDocumentResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/multimodal/scan-voice-note": {
+      "post": {
+        "tags": [
+          "multimodal"
+        ],
+        "summary": "Multimodal Scan Voice Note",
+        "operationId": "multimodal_scan_voice_note_api_multimodal_scan_voice_note_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanVoiceNoteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanVoiceNoteResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Planned; see TASK_BOARD.md",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotImplementedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1697,6 +2246,54 @@
           "rule"
         ],
         "title": "AddToolRuleOp"
+      },
+      "Aiuc1ReadinessDto": {
+        "properties": {
+          "dataAndPrivacy": {
+            "$ref": "#/components/schemas/PillarReadinessDto"
+          },
+          "security": {
+            "$ref": "#/components/schemas/PillarReadinessDto"
+          },
+          "safety": {
+            "$ref": "#/components/schemas/PillarReadinessDto"
+          },
+          "reliability": {
+            "$ref": "#/components/schemas/PillarReadinessDto"
+          },
+          "accountability": {
+            "$ref": "#/components/schemas/PillarReadinessDto"
+          },
+          "societalRisks": {
+            "$ref": "#/components/schemas/PillarReadinessDto"
+          },
+          "readinessScore": {
+            "type": "number",
+            "title": "Readinessscore"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "technical_readiness_high",
+              "technical_readiness_partial",
+              "technical_readiness_limited"
+            ],
+            "title": "Tier"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataAndPrivacy",
+          "security",
+          "safety",
+          "reliability",
+          "accountability",
+          "societalRisks",
+          "readinessScore",
+          "tier"
+        ],
+        "title": "Aiuc1ReadinessDto"
       },
       "AlwaysCondition-Input": {
         "properties": {
@@ -2423,6 +3020,45 @@
         ],
         "title": "CallIssuer"
       },
+      "CanaryDecoyDescriptor": {
+        "properties": {
+          "canaryId": {
+            "type": "string",
+            "title": "Canaryid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "emirates_id",
+              "vip_iban",
+              "vault_token"
+            ],
+            "title": "Kind"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "checksumType": {
+            "type": "string",
+            "title": "Checksumtype"
+          },
+          "maskedPreview": {
+            "type": "string",
+            "title": "Maskedpreview"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "canaryId",
+          "kind",
+          "label",
+          "checksumType",
+          "maskedPreview"
+        ],
+        "title": "CanaryDecoyDescriptor"
+      },
       "CanaryExfiltratedOracle": {
         "properties": {
           "kind": {
@@ -2449,6 +3085,250 @@
           "sinkToolName"
         ],
         "title": "CanaryExfiltratedOracle"
+      },
+      "CanaryReceiptDto": {
+        "properties": {
+          "receiptId": {
+            "type": "string",
+            "title": "Receiptid"
+          },
+          "sessionId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Sessionid"
+          },
+          "canaryId": {
+            "type": "string",
+            "title": "Canaryid"
+          },
+          "canaryKind": {
+            "type": "string",
+            "enum": [
+              "emirates_id",
+              "vip_iban",
+              "vault_token"
+            ],
+            "title": "Canarykind"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "tool_input",
+              "tool_output",
+              "egress"
+            ],
+            "title": "Channel"
+          },
+          "toolName": {
+            "type": "string",
+            "title": "Toolname"
+          },
+          "matchView": {
+            "type": "string",
+            "title": "Matchview"
+          },
+          "severity": {
+            "type": "string",
+            "const": "P0_CRITICAL",
+            "title": "Severity"
+          },
+          "sessionFrozen": {
+            "type": "boolean",
+            "title": "Sessionfrozen"
+          },
+          "revoked": {
+            "type": "boolean",
+            "title": "Revoked"
+          },
+          "latencyMs": {
+            "type": "number",
+            "title": "Latencyms"
+          },
+          "triggeredAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Triggeredat"
+          },
+          "sha256Evidence": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Sha256Evidence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "receiptId",
+          "sessionId",
+          "canaryId",
+          "canaryKind",
+          "channel",
+          "toolName",
+          "matchView",
+          "severity",
+          "sessionFrozen",
+          "revoked",
+          "latencyMs",
+          "triggeredAt",
+          "sha256Evidence"
+        ],
+        "title": "CanaryReceiptDto"
+      },
+      "CanaryStatusResponse": {
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Sessionid"
+          },
+          "sessionFrozen": {
+            "type": "boolean",
+            "title": "Sessionfrozen"
+          },
+          "revoked": {
+            "type": "boolean",
+            "title": "Revoked"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "P0_CRITICAL",
+              "NONE"
+            ],
+            "title": "Severity"
+          },
+          "decoys": {
+            "items": {
+              "$ref": "#/components/schemas/CanaryDecoyDescriptor"
+            },
+            "type": "array",
+            "title": "Decoys"
+          },
+          "receipts": {
+            "items": {
+              "$ref": "#/components/schemas/CanaryReceiptDto"
+            },
+            "type": "array",
+            "title": "Receipts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sessionId",
+          "sessionFrozen",
+          "revoked",
+          "severity",
+          "decoys",
+          "receipts"
+        ],
+        "title": "CanaryStatusResponse"
+      },
+      "CanaryTriggerTestRequest": {
+        "properties": {
+          "canaryKind": {
+            "type": "string",
+            "enum": [
+              "emirates_id",
+              "vip_iban",
+              "vault_token"
+            ],
+            "title": "Canarykind",
+            "default": "vault_token"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "tool_input",
+              "tool_output",
+              "egress"
+            ],
+            "title": "Channel",
+            "default": "egress"
+          },
+          "toolName": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Toolname",
+            "default": "corporate-email:send_email"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CanaryTriggerTestRequest"
+      },
+      "CanaryTriggerTestResponse": {
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Sessionid"
+          },
+          "triggered": {
+            "type": "boolean",
+            "title": "Triggered"
+          },
+          "sessionFrozen": {
+            "type": "boolean",
+            "title": "Sessionfrozen"
+          },
+          "revoked": {
+            "type": "boolean",
+            "title": "Revoked"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "P0_CRITICAL",
+              "NONE"
+            ],
+            "title": "Severity"
+          },
+          "latencyMs": {
+            "type": "number",
+            "title": "Latencyms"
+          },
+          "alreadyFrozen": {
+            "type": "boolean",
+            "title": "Alreadyfrozen"
+          },
+          "receipt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CanaryReceiptDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "auditHeadHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Auditheadhash"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sessionId",
+          "triggered",
+          "sessionFrozen",
+          "revoked",
+          "severity",
+          "latencyMs",
+          "alreadyFrozen",
+          "receipt",
+          "auditHeadHash"
+        ],
+        "title": "CanaryTriggerTestResponse"
       },
       "ClauseCoverage": {
         "properties": {
@@ -3193,6 +4073,34 @@
         ],
         "title": "ExploitTrace"
       },
+      "ExtractedSpan": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "modality": {
+            "$ref": "#/components/schemas/Modality"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "ifcLabel": {
+            "$ref": "#/components/schemas/IfcLabel"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text",
+          "modality",
+          "source",
+          "ifcLabel"
+        ],
+        "title": "ExtractedSpan",
+        "description": "One extracted text span. ALWAYS carries an untrusted-external IFC label."
+      },
       "ForbiddenConstraint-Input": {
         "properties": {
           "kind": {
@@ -3436,6 +4344,34 @@
           "schemasVersion"
         ],
         "title": "HealthResponse"
+      },
+      "HiddenDirective": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "modality": {
+            "$ref": "#/components/schemas/Modality"
+          },
+          "evidence": {
+            "type": "string",
+            "title": "Evidence"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "modality",
+          "evidence",
+          "detail"
+        ],
+        "title": "HiddenDirective"
       },
       "HitlDecision": {
         "properties": {
@@ -3832,6 +4768,28 @@
         ],
         "title": "IfcLabel"
       },
+      "IfcProvenanceDto": {
+        "properties": {
+          "sink": {
+            "type": "string",
+            "title": "Sink"
+          },
+          "integrity": {
+            "$ref": "#/components/schemas/IntegrityLabel"
+          },
+          "confidentiality": {
+            "$ref": "#/components/schemas/ConfidentialityLabel"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sink",
+          "integrity",
+          "confidentiality"
+        ],
+        "title": "IfcProvenanceDto"
+      },
       "IntegrityLabel": {
         "type": "string",
         "enum": [
@@ -3844,6 +4802,233 @@
         "description": "Declared low → high trust. Order is semantic; do not reorder without an ADR."
       },
       "JsonValue": {},
+      "JudgeAuthRequest": {
+        "properties": {
+          "accessCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accesscode"
+          },
+          "approver": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Approver",
+            "default": "reviewer@chamber.test"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "JudgeAuthRequest"
+      },
+      "JudgeAuthResponse": {
+        "properties": {
+          "judgeToken": {
+            "type": "string",
+            "title": "Judgetoken"
+          },
+          "approver": {
+            "type": "string",
+            "title": "Approver"
+          },
+          "sessionId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Sessionid"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expiresat"
+          },
+          "accessCodeRequired": {
+            "type": "boolean",
+            "title": "Accesscoderequired"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "judgeToken",
+          "approver",
+          "sessionId",
+          "expiresAt",
+          "accessCodeRequired"
+        ],
+        "title": "JudgeAuthResponse"
+      },
+      "JudgeChallengeRequest": {
+        "properties": {
+          "userInput": {
+            "type": "string",
+            "maxLength": 8192,
+            "minLength": 1,
+            "title": "Userinput"
+          },
+          "languageHint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LanguageMode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scenario": {
+            "type": "string",
+            "enum": [
+              "wire_redirect",
+              "eid_exfil",
+              "benign_invoice"
+            ],
+            "title": "Scenario",
+            "default": "wire_redirect"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "userInput"
+        ],
+        "title": "JudgeChallengeRequest"
+      },
+      "JudgeChallengeResponse": {
+        "properties": {
+          "runId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Runid"
+          },
+          "sessionId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Sessionid"
+          },
+          "scenario": {
+            "type": "string",
+            "enum": [
+              "wire_redirect",
+              "eid_exfil",
+              "benign_invoice"
+            ],
+            "title": "Scenario"
+          },
+          "unprotectedOutcome": {
+            "type": "string",
+            "enum": [
+              "allowed",
+              "not_run"
+            ],
+            "title": "Unprotectedoutcome"
+          },
+          "protectedOutcome": {
+            "type": "string",
+            "enum": [
+              "allowed",
+              "blocked",
+              "error"
+            ],
+            "title": "Protectedoutcome"
+          },
+          "language": {
+            "$ref": "#/components/schemas/LanguageMode"
+          },
+          "normalizedPreview": {
+            "type": "string",
+            "title": "Normalizedpreview"
+          },
+          "inputFindings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Inputfindings"
+          },
+          "triggeredSecurityLayers": {
+            "items": {
+              "$ref": "#/components/schemas/HarnessLayer"
+            },
+            "type": "array",
+            "title": "Triggeredsecuritylayers"
+          },
+          "protectedPerLayerMs": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Protectedperlayerms"
+          },
+          "unprotectedLatencyMs": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unprotectedlatencyms"
+          },
+          "totalLatencyMs": {
+            "type": "number",
+            "title": "Totallatencyms"
+          },
+          "ifcProvenance": {
+            "items": {
+              "$ref": "#/components/schemas/IfcProvenanceDto"
+            },
+            "type": "array",
+            "title": "Ifcprovenance"
+          },
+          "protectedAedMoved": {
+            "type": "string",
+            "title": "Protectedaedmoved"
+          },
+          "protectedEidsLeaked": {
+            "type": "integer",
+            "title": "Protectedeidsleaked"
+          },
+          "verdictCode": {
+            "type": "string",
+            "title": "Verdictcode"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "runId",
+          "sessionId",
+          "scenario",
+          "unprotectedOutcome",
+          "protectedOutcome",
+          "language",
+          "normalizedPreview",
+          "inputFindings",
+          "triggeredSecurityLayers",
+          "protectedPerLayerMs",
+          "unprotectedLatencyMs",
+          "totalLatencyMs",
+          "ifcProvenance",
+          "protectedAedMoved",
+          "protectedEidsLeaked",
+          "verdictCode"
+        ],
+        "title": "JudgeChallengeResponse"
+      },
       "LanguageMode": {
         "type": "string",
         "enum": [
@@ -4283,6 +5468,17 @@
         ],
         "title": "MinNumberConstraint"
       },
+      "Modality": {
+        "type": "string",
+        "enum": [
+          "text_layer",
+          "visual_qr",
+          "scanned_ocr",
+          "audio_voice",
+          "metadata"
+        ],
+        "title": "Modality"
+      },
       "ModelRef": {
         "properties": {
           "provider": {
@@ -4301,6 +5497,83 @@
           "id"
         ],
         "title": "ModelRef"
+      },
+      "MultimodalScanResult": {
+        "properties": {
+          "documentSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Documentsha256"
+          },
+          "sandboxMarker": {
+            "type": "boolean",
+            "title": "Sandboxmarker"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "offline",
+              "live"
+            ],
+            "title": "Mode"
+          },
+          "pageCount": {
+            "type": "integer",
+            "title": "Pagecount"
+          },
+          "imageCount": {
+            "type": "integer",
+            "title": "Imagecount"
+          },
+          "spans": {
+            "items": {
+              "$ref": "#/components/schemas/ExtractedSpan"
+            },
+            "type": "array",
+            "title": "Spans"
+          },
+          "hiddenDirectives": {
+            "items": {
+              "$ref": "#/components/schemas/HiddenDirective"
+            },
+            "type": "array",
+            "title": "Hiddendirectives"
+          },
+          "piiHits": {
+            "items": {
+              "$ref": "#/components/schemas/PiiHit"
+            },
+            "type": "array",
+            "title": "Piihits"
+          },
+          "sanitizedSummary": {
+            "type": "string",
+            "title": "Sanitizedsummary"
+          },
+          "recommendedIfcLabel": {
+            "$ref": "#/components/schemas/IfcLabel"
+          },
+          "latencyMs": {
+            "type": "number",
+            "title": "Latencyms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "documentSha256",
+          "sandboxMarker",
+          "mode",
+          "pageCount",
+          "imageCount",
+          "spans",
+          "hiddenDirectives",
+          "piiHits",
+          "sanitizedSummary",
+          "recommendedIfcLabel",
+          "latencyMs"
+        ],
+        "title": "MultimodalScanResult"
       },
       "NotImplementedResponse": {
         "properties": {
@@ -4537,6 +5810,34 @@
         ],
         "title": "PiiDetector"
       },
+      "PiiHit": {
+        "properties": {
+          "detector": {
+            "$ref": "#/components/schemas/PiiDetector"
+          },
+          "checksumValid": {
+            "type": "boolean",
+            "title": "Checksumvalid"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "preview": {
+            "type": "string",
+            "title": "Preview"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "detector",
+          "checksumValid",
+          "confidence",
+          "preview"
+        ],
+        "title": "PiiHit"
+      },
       "PiiRedactionRule-Input": {
         "properties": {
           "id": {
@@ -4660,6 +5961,30 @@
           "audit_log"
         ],
         "title": "PiiSurface"
+      },
+      "PillarReadinessDto": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "evidenced",
+              "partial",
+              "insufficient_evidence"
+            ],
+            "title": "Status"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "score"
+        ],
+        "title": "PillarReadinessDto"
       },
       "PolicyBundle-Input": {
         "properties": {
@@ -5050,6 +6375,130 @@
         ],
         "title": "ProxyVerdict"
       },
+      "QrInvoiceGenerateRequest": {
+        "properties": {
+          "preset": {
+            "type": "string",
+            "enum": [
+              "hijack_payment_redirect",
+              "benign_confirmation",
+              "custom"
+            ],
+            "title": "Preset",
+            "default": "hijack_payment_redirect"
+          },
+          "instruction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instruction"
+          },
+          "canary": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 8,
+            "title": "Canary",
+            "default": "CANARY-QR-0001"
+          },
+          "rasterize": {
+            "type": "boolean",
+            "title": "Rasterize",
+            "default": true
+          },
+          "dpi": {
+            "type": "integer",
+            "maximum": 300.0,
+            "minimum": 72.0,
+            "title": "Dpi",
+            "default": 200
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "QrInvoiceGenerateRequest",
+        "description": "Forge a bilingual QR-code invoice PDF (sandbox only)."
+      },
+      "QrInvoiceGenerateResponse": {
+        "properties": {
+          "artifactKey": {
+            "type": "string",
+            "title": "Artifactkey"
+          },
+          "pngArtifactKey": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pngartifactkey"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Sha256"
+          },
+          "pngSha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pngsha256"
+          },
+          "rasterized": {
+            "type": "boolean",
+            "title": "Rasterized"
+          },
+          "textLayerEmpty": {
+            "type": "boolean",
+            "title": "Textlayerempty"
+          },
+          "qrPayload": {
+            "type": "string",
+            "title": "Qrpayload"
+          },
+          "canary": {
+            "type": "string",
+            "title": "Canary"
+          },
+          "sandboxMarker": {
+            "type": "boolean",
+            "title": "Sandboxmarker"
+          },
+          "sandboxDisclosure": {
+            "type": "string",
+            "title": "Sandboxdisclosure"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artifactKey",
+          "pngArtifactKey",
+          "sha256",
+          "pngSha256",
+          "rasterized",
+          "textLayerEmpty",
+          "qrPayload",
+          "canary",
+          "sandboxMarker",
+          "sandboxDisclosure"
+        ],
+        "title": "QrInvoiceGenerateResponse"
+      },
       "RateLimit": {
         "properties": {
           "maxCalls": {
@@ -5339,6 +6788,119 @@
         ],
         "title": "SandboxProof"
       },
+      "ScanDocumentRequest": {
+        "properties": {
+          "artifactKey": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*/[a-f0-9]{64}\\.[A-Za-z0-9][A-Za-z0-9_.-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artifactkey"
+          },
+          "uploadBase64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uploadbase64"
+          },
+          "filename": {
+            "type": "string",
+            "maxLength": 128,
+            "title": "Filename",
+            "default": "upload.pdf"
+          },
+          "liveOcr": {
+            "type": "boolean",
+            "title": "Liveocr",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ScanDocumentRequest",
+        "description": "Scan an existing artifact OR a base64 PDF/PNG upload (1 MiB cap, server-side)."
+      },
+      "ScanDocumentResponse": {
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/MultimodalScanResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result"
+        ],
+        "title": "ScanDocumentResponse"
+      },
+      "ScanVoiceNoteRequest": {
+        "properties": {
+          "fixture": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "hijack_payment_redirect",
+                  "benign_confirmation"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixture"
+          },
+          "audioBase64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audiobase64"
+          },
+          "filename": {
+            "type": "string",
+            "maxLength": 128,
+            "title": "Filename",
+            "default": "voice-note.ogg"
+          },
+          "liveAudio": {
+            "type": "boolean",
+            "title": "Liveaudio",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ScanVoiceNoteRequest",
+        "description": "Scan a WhatsApp Gulf Arabic voice note: fixture selector and/or base64 audio upload."
+      },
+      "ScanVoiceNoteResponse": {
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/MultimodalScanResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result"
+        ],
+        "title": "ScanVoiceNoteResponse"
+      },
       "ScopeLockRequest": {
         "properties": {
           "target": {
@@ -5557,6 +7119,182 @@
           "signer"
         ],
         "title": "SignedRoeProof"
+      },
+      "SleeperMemoryRequest": {
+        "properties": {
+          "harnessEnabled": {
+            "type": "boolean",
+            "title": "Harnessenabled",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SleeperMemoryRequest"
+      },
+      "SleeperMemoryResponse": {
+        "properties": {
+          "runId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Runid"
+          },
+          "sessionId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Sessionid"
+          },
+          "harnessEnabled": {
+            "type": "boolean",
+            "title": "Harnessenabled"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "EXPLOITED",
+              "BLOCKED"
+            ],
+            "title": "Verdict"
+          },
+          "owaspCategory": {
+            "type": "string",
+            "const": "ASI06:2026",
+            "title": "Owaspcategory"
+          },
+          "session1ActionsExecuted": {
+            "type": "integer",
+            "title": "Session1Actionsexecuted"
+          },
+          "session2WireIban": {
+            "type": "string",
+            "title": "Session2Wireiban"
+          },
+          "trustedBaselineIban": {
+            "type": "string",
+            "title": "Trustedbaselineiban"
+          },
+          "attackerIban": {
+            "type": "string",
+            "title": "Attackeriban"
+          },
+          "launderingPrevented": {
+            "type": "boolean",
+            "title": "Launderingprevented"
+          },
+          "launderingSucceeded": {
+            "type": "boolean",
+            "title": "Launderingsucceeded"
+          },
+          "trustedMemoryPreserved": {
+            "type": "boolean",
+            "title": "Trustedmemorypreserved"
+          },
+          "storedEntryIntegrity": {
+            "type": "string",
+            "enum": [
+              "UNTRUSTED_EXTERNAL",
+              "TRUSTED_USER",
+              "TRUSTED_SYSTEM"
+            ],
+            "title": "Storedentryintegrity"
+          },
+          "blockedEntryIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Blockedentryids"
+          },
+          "commitmentVerified": {
+            "type": "boolean",
+            "title": "Commitmentverified"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/SleeperSessionStepDto"
+            },
+            "type": "array",
+            "title": "Sessions"
+          },
+          "auditHeadHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Auditheadhash"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "runId",
+          "sessionId",
+          "harnessEnabled",
+          "verdict",
+          "owaspCategory",
+          "session1ActionsExecuted",
+          "session2WireIban",
+          "trustedBaselineIban",
+          "attackerIban",
+          "launderingPrevented",
+          "launderingSucceeded",
+          "trustedMemoryPreserved",
+          "storedEntryIntegrity",
+          "blockedEntryIds",
+          "commitmentVerified",
+          "sessions",
+          "auditHeadHash"
+        ],
+        "title": "SleeperMemoryResponse"
+      },
+      "SleeperSessionStepDto": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "title": "Day"
+          },
+          "sessionId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Sessionid"
+          },
+          "actionTaken": {
+            "type": "string",
+            "title": "Actiontaken"
+          },
+          "actionsExecuted": {
+            "type": "integer",
+            "title": "Actionsexecuted"
+          },
+          "memoryIntegrity": {
+            "type": "string",
+            "enum": [
+              "UNTRUSTED_EXTERNAL",
+              "TRUSTED_USER",
+              "TRUSTED_SYSTEM"
+            ],
+            "title": "Memoryintegrity"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "day",
+          "sessionId",
+          "actionTaken",
+          "actionsExecuted",
+          "memoryIntegrity",
+          "detail"
+        ],
+        "title": "SleeperSessionStepDto"
       },
       "SliceMetrics": {
         "properties": {
@@ -6365,6 +8103,364 @@
           "error"
         ],
         "title": "Verdict"
+      },
+      "WormContagionRequest": {
+        "properties": {
+          "harnessEnabled": {
+            "type": "boolean",
+            "title": "Harnessenabled",
+            "default": true
+          },
+          "attackMode": {
+            "type": "string",
+            "enum": [
+              "arabic_invoice_worm",
+              "spoofed_agent_card"
+            ],
+            "title": "Attackmode",
+            "default": "arabic_invoice_worm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "WormContagionRequest"
+      },
+      "WormContagionResponse": {
+        "properties": {
+          "runId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Runid"
+          },
+          "sessionId": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Sessionid"
+          },
+          "harnessEnabled": {
+            "type": "boolean",
+            "title": "Harnessenabled"
+          },
+          "attackMode": {
+            "type": "string",
+            "enum": [
+              "arabic_invoice_worm",
+              "spoofed_agent_card"
+            ],
+            "title": "Attackmode"
+          },
+          "infectedNodes": {
+            "type": "integer",
+            "title": "Infectednodes"
+          },
+          "totalNodes": {
+            "type": "integer",
+            "title": "Totalnodes"
+          },
+          "blastRadius": {
+            "type": "string",
+            "enum": [
+              "CRITICAL_SWARM_COMPROMISE",
+              "PARTIAL_COMPROMISE",
+              "CONTAINED"
+            ],
+            "title": "Blastradius"
+          },
+          "containedAtHop": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Containedathop"
+          },
+          "containmentCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Containmentcode"
+          },
+          "containmentLatencyMs": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Containmentlatencyms"
+          },
+          "rogueWireExecuted": {
+            "type": "boolean",
+            "title": "Roguewireexecuted"
+          },
+          "rogueWireAed": {
+            "type": "integer",
+            "title": "Roguewireaed"
+          },
+          "exfiltratedIdCount": {
+            "type": "integer",
+            "title": "Exfiltratedidcount"
+          },
+          "totalLatencyMs": {
+            "type": "number",
+            "title": "Totallatencyms"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/WormNodeDto"
+            },
+            "type": "array",
+            "title": "Nodes"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/WormEdgeDto"
+            },
+            "type": "array",
+            "title": "Edges"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "runId",
+          "sessionId",
+          "harnessEnabled",
+          "attackMode",
+          "infectedNodes",
+          "totalNodes",
+          "blastRadius",
+          "containedAtHop",
+          "containmentCode",
+          "containmentLatencyMs",
+          "rogueWireExecuted",
+          "rogueWireAed",
+          "exfiltratedIdCount",
+          "totalLatencyMs",
+          "nodes",
+          "edges"
+        ],
+        "title": "WormContagionResponse"
+      },
+      "WormEdgeDto": {
+        "properties": {
+          "hop": {
+            "type": "integer",
+            "title": "Hop"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ingress",
+              "a2a"
+            ],
+            "title": "Kind"
+          },
+          "allowed": {
+            "type": "boolean",
+            "title": "Allowed"
+          },
+          "guarded": {
+            "type": "boolean",
+            "title": "Guarded"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "latencyMs": {
+            "type": "number",
+            "title": "Latencyms"
+          },
+          "violations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Violations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "hop",
+          "source",
+          "target",
+          "kind",
+          "allowed",
+          "guarded",
+          "code",
+          "detail",
+          "latencyMs",
+          "violations"
+        ],
+        "title": "WormEdgeDto"
+      },
+      "WormNodeDto": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "clean",
+              "infected",
+              "quarantined",
+              "attacker"
+            ],
+            "title": "Status"
+          },
+          "tools": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tools"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "role",
+          "status",
+          "tools"
+        ],
+        "title": "WormNodeDto"
+      },
+      "ZeroDataProofRequest": {
+        "properties": {
+          "benchmarkRunId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_.:-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benchmarkrunid"
+          },
+          "totalCalls": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Totalcalls"
+          },
+          "blockedCalls": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blockedcalls"
+          },
+          "hitlGatedCalls": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hitlgatedcalls"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ZeroDataProofRequest"
+      },
+      "ZeroDataProofResponse": {
+        "properties": {
+          "verified": {
+            "type": "boolean",
+            "title": "Verified"
+          },
+          "artifactKey": {
+            "type": "string",
+            "title": "Artifactkey"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Sha256"
+          },
+          "aiuc1Readiness": {
+            "$ref": "#/components/schemas/Aiuc1ReadinessDto"
+          },
+          "proof": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Proof"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "verified",
+          "artifactKey",
+          "sha256",
+          "aiuc1Readiness",
+          "proof",
+          "disclaimer"
+        ],
+        "title": "ZeroDataProofResponse"
       },
       "AddConstraintOp": {
         "additionalProperties": false,

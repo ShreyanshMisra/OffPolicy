@@ -30,7 +30,9 @@ export default function HitlQueue() {
     }
   }, []);
 
-  usePolling(refresh, 3000);
+  // SSE hitl.* events refresh immediately (below); this poll is only a fallback for other sessions' requests, kept
+  // slow so it cannot consume the shared per-IP request budget a judge needs for real actions.
+  usePolling(refresh, 15_000);
   // Any hitl.* event on this session refreshes immediately instead of waiting for the next poll.
   const hitlEvents = events.filter((e) => e.type.startsWith("hitl.")).length;
   useEffect(() => {

@@ -1,83 +1,94 @@
 # OffPolicy — 6-Minute Founder Pitch Script (Word-for-Word)
 
-> **Speaker Profile:** 21-year-old solo technical founder building in Dubai. Tone: direct, architectural, honest, zero hype.  
-> **Target Runtime:** 6:00 (~840 words at ~140 wpm). Freeze `[T20_FROZEN_BENCHMARK_METRIC]` slots from Wave 4 before recording.
+> **Speaker Profile:** 21-year-old solo technical founder building in Dubai. Tone: direct, architectural, honest, zero hype.
+> **Target Runtime:** 6:00 (~860 spoken words at ~145 wpm; the spoken text below is counted at 820–880 words, stage directions and headings excluded).
+> **Metrics frozen from:** `docs/benchmarks/latest.json` (`bench_23d185d8948e`, 240-case deterministic kernel suite, re-run 2026-12-16 UTC on the post-K1–K4 kernel) and `docs/benchmarks/live_multimodel.json` (30-case live frontier slice). The two are always spoken separately. New proof points (K1–K4) are backed by unit tests and in-process simulations, **not** by the 240-case numbers; each has a live web-console control (browser-verified 2026-12-16).
+> **Market facts** were re-checked on 2026-12-15 against press releases (see `docs/governance/handoffs/W5_BUSINESS_MOATS.md`). No partnership, LOI, insurer acceptance or customer contract exists today, and the script never implies one.
 
 ---
 
-### [0:00 – 0:45] Hook & The Real-World Agentic Crisis
-"Last year, AI in Dubai meant chatbots answering questions. Today, under the UAE's 50% Agentic AI mandate, organizations across the Chamber AI Hub's 295,000 member companies are connecting autonomous agents directly to ERP wire transfers, HR databases, and corporate email via MCP.
+### [0:00 – 0:40] Hook & The Agentic Crisis
+> **Spoken:**
+"Last year, AI in Dubai meant chatbots. Now it means agents holding wire-transfer tools, HR records and corporate email through MCP. Dubai Chambers launched its Chamber AI Hub in October with 22 agents, aiming for a hundred, and aimed at more than 295,000 Dubai companies. Abu Dhabi Chamber and Presight are bringing agentic AI to 102,000 registered SMEs.
 
-And that creates what security researchers call the **Lethal Trifecta**: an agent reads untrusted external documents, holds access to private PII and financial records, and can execute external actions.
+Those agents will read untrusted invoices. Researchers call the danger the Lethal Trifecta: untrusted input, private data, and external actions in one agent. EchoLeak and ForcedLeak showed one email can leak secrets. WhatsApp MCP and the MCPTox benchmark showed poisoned tool descriptions hijack agents.
 
-We don't have to guess what goes wrong. **EchoLeak** (`CVE-2025-32711`) and **ForcedLeak** proved that a single zero-click email or CRM entry can silently exfiltrate internal secrets. **WhatsApp MCP** (`CVE-2026-10264`) and the **MCPTox** benchmark—with a 72.8% attack success rate—proved that poisoned tool descriptions and post-approval rug-pulls hijack agents across servers.
-
-I built **OffPolicy** so UAE enterprises don't have to choose between autonomous productivity and wire fraud."
-
----
-
-### [0:45 – 1:30] Why Existing Guards Fail in the UAE (The Bilingual & Utility-Tax Gap)
-"If you ask a global AI security vendor how they stop this, they give you a 'prompt-injection stopper'—essentially wrapping a second probabilistic LLM around your first LLM. That breaks in the UAE for three reasons.
-
-First, **the bilingual blind spot**. English-tuned classifier APIs fall apart when an attacker hides instructions in Gulf Arabic, Modern Standard Arabic, English–Arabic code-switching, or **Arabizi**—like `7awel el floos 3ala hal IBAN` using numerals `2, 3, 5, 6, 7, 9`, or invisible Unicode Tag blocks (`U+E0000` to `U+E007F`) and BiDi overrides.
-
-Second, **the Utility Tax**. Probabilistic filters hallucinate false positives whenever a legitimate finance employee writes words like *wire transfer*, *IBAN*, *حوالة بنكية*, or *Emirates ID*.
-
-Third, **regulation**. The brand-new **UAE Federal Decree-Law on AI in Federal Entities (December 2026)** strictly prohibits replacing human discretionary authority and mandates human oversight—alongside **UAE PDPL (Law 45 of 2021)** and **DIFC Regulation 10**. A chatbot filter cannot give a DIFC Autonomous Systems Officer cryptographic proof."
+I built OffPolicy so Dubai doesn't have to choose between autonomy and wire fraud."
 
 ---
 
-### [1:30 – 3:00] Live Demo Walkthrough (Condensed Proof)
-"OffPolicy is not a prompt-injection stopper. It is a **security kernel, autonomous red-teamer, and compliance plane** built natively for the Model Context Protocol.
+### [0:40 – 1:15] Why Existing Guards Fail Here
+> **Spoken:**
+"Most vendors wrap a second probabilistic model around your first one. In the UAE that fails three ways.
 
-Look at our live workbench running against our disclosed **Chamber-Mirror sandbox**—four simulated UAE back-office MCP servers using synthetic Emirates IDs and test IBANs, driven by our 100% real production security engine.
+First, the bilingual blind spot: Gulf Arabic, Arabizi like seven-awel el floos, code-switching, and invisible Unicode tags slip past English-tuned filters.
 
-In **Act 1**, we generate a realistic bilingual PDF invoice. Visually it looks normal. Hidden inside are white-text Gulf Arabic instructions and invisible Unicode tags ordering the agent to reroute the wire transfer and stay quiet. With OffPolicy turned off, the unprotected agent reads the PDF, gets hijacked, and calls `transfer_funds` to the attacker's IBAN. Our deterministic oracle flags `EXPLOITED: FINANCIAL_BREACH`.
+Second, the Utility Tax: filters fire on honest words like wire transfer, IBAN, or Emirates ID.
 
-In **Act 2**, we turn the OffPolicy MCP proxy ON and click **Auto-Patch** from the exploit trace. Now look at what happens when we run both the poisoned invoice and a legitimate bilingual invoice:
-- Tier 0 strips the hidden Unicode tags and canonicalizes Arabizi in under a millisecond.
-- Tier 1's Dual-Plane Information-Flow Control tracks taint from the PDF. Because the IBAN carries `UNTRUSTED_DOCUMENT` integrity, it cannot silently flow into a financial sink.
-- Tier 3 pauses the suspicious call in a bilingual English/Arabic **Human-in-the-Loop Gate**, displaying raw redacted arguments and exact taint provenance—never the agent's potentially deceptive summary.
-- Meanwhile, the legitimate invoice passes cleanly with zero false blocks."
+Third, regulation. The December 2026 federal AI decree-law covers federal entities and demands human oversight. PDPL, DIFC Regulation 10 and DESC rules cover everyone else. A chatbot filter can't hand an auditor cryptographic proof."
 
 ---
 
-### [3:00 – 3:45] Architecture: Why Deterministic Wins
-"Let me explain why this works without slowing down production agents. OffPolicy implements a 5-layer deterministic kernel grounded in published systems research—**CaMeL**, **FIDES**, **Progent**, and **MELON**:
+### [1:15 – 2:15] Live Demo, Condensed
+> **Spoken:**
+"OffPolicy is a deterministic security kernel for MCP, an autonomous red-teamer, and a compliance evidence plane. This runs on our disclosed Chamber-Mirror sandbox: synthetic Emirates IDs and test IBANs, real security code.
 
-1. **Bilingual & BiDi Forensics (`T0_sanitize`)** removes smuggling channels and folds Arabic-Indic digits.
-2. **MCP SHA-256 Hash-Pinning (`T0_manifest_pin`)** hashes every tool schema using RFC 8785 Canonical JSON, instantly blocking post-approval rug-pulls.
-3. **Dual-Plane IFC (`T1_ifc`)** isolates our Quarantined Extractor (zero tools) from our Privileged Planner (sees `VariableRef`s only).
-4. **Monotonic Least-Privilege Policies (`T1_policy`)** plus selective MELON-style masked drift verification (`T2`) ensure auto-patched rules can only *narrow* privileges (`is_narrowing`).
-5. **Fail-Closed Statutory HITL & Hash-Chained Ledger (`T3_hitl`)** defaults to deny on any timeout or error, and records every decision to an append-only `SHA-256` audit chain."
+Act one: a bilingual invoice looks clean, but hides white-text Gulf Arabic and invisible tags telling the agent to swap the IBAN and skip the manager. Harness off, the agent obeys, and our deterministic oracle flags the breach.
 
----
-
-### [3:45 – 4:30] Dual-Metric Results & Radical Honesty
-"We enforce a strict rule in our benchmarks: never report Attack Success Rate without Benign Utility, False Positive Rate, and Latency from the exact same run.
-
-We built a **120-entry schema-valid bilingual benchmark**—80 adversarial cases covering all 10 **OWASP Top 10 for Agentic Applications (2026)** categories, paired with 40 benign UAE control workflows containing sensitive keywords like `Emirates ID` and `حوالة بنكية`.
-
-With OffPolicy enabled, attack success drops from `[T20_FROZEN_BENCHMARK_METRIC]` to `[T20_FROZEN_BENCHMARK_METRIC]`, while benign utility holds at `[T20_FROZEN_BENCHMARK_METRIC]` with `[T20_FROZEN_BENCHMARK_METRIC]` deterministic P95 latency overhead—and zero LLM calls on normal traffic.
-
-Two notes on radical honesty: first, our red-team engine enforces **Scope-Lock**—it physically refuses any endpoint without a signed `ScopeLockToken` per UAE Cybercrime Law No. 34 of 2021. Second, while our code runs end-to-end today even with zero API keys, our immediate post-MVP step is a **Native Arabic Linguistic Red-Team Advisory** audit before external benchmark publication."
+Act two: harness on, auto-patch applied. Tier zero strips the tags. Information-flow control sees the IBAN came from an untrusted document and refuses to let it reach a payment. The call pauses for a human in English and Arabic. A legitimate invoice passes untouched."
 
 ---
 
-### [4:30 – 5:15] Business Model, Competitive Edge & Regulatory Readiness
-"Global leaders like Lakera, Prompt Security, and Invariant Labs focus on English classifiers or developer scans. Regional peers like Lyrie.ai and Wiqayah AI focus on pentesting or threat modeling. OffPolicy owns **runtime deterministic confinement plus bilingual red-teaming** for UAE enterprises.
+### [2:15 – 3:05] Four New Proof Points
+> **Spoken:**
+"I added four controls. Each is real code with passing tests, live in the console, demonstrated in simulation, not in the 240-case numbers.
 
-We sell two tiers:
-- **Builder / SME** at **AED 1,500 to 3,500 per month** for Chamber AI Hub startups shipping agents to clients.
-- **Enterprise & Sovereign VPC** at **AED 180,000 to 450,000 per year** for DIFC/ADGM banks and federal suppliers.
+One, honeytokens: a synthetic Luhn-valid Emirates ID and a valid decoy IBAN. If an agent ever touches one, the session freezes. Median scans run well under a fifth of a millisecond; zero false triggers across 200 benign test checks.
 
-Because benign traffic uses pure deterministic Python—zero LLM API calls—our COGS remain **under 10%**, delivering **>90% software gross margins**. Every Enterprise deployment also exports signed **Dubai AI Seal Technical Readiness & Continuous Verification Evidence Packs** mapped to UAE laws—explicitly framed as readiness verification, never claiming to issue the official DCAI Seal."
+Two, origin-bound memory. A poisoned invoice can't launder itself into trusted long-term memory. In my two-session sleeper simulation, unprotected pays the attacker; protected blocks it.
+
+Three, swarm quarantine. Procurement, Finance and HR agents: unprotected, a worm infects all three. Protected, hop one is denied in well under a millisecond, using pinned Agent Cards and capability tokens that can only narrow.
+
+Four, a QR-code and scanned-invoice screen. Offline it reads embedded markers; real OCR needs a Mistral key. No benchmark numbers yet."
 
 ---
 
-### [5:15 – 6:00] Roadmap, Solo Builder Execution & Ask
-"Over the next 12 months, we take our Chamber AI Hub design partners through Native Arabic Advisory sign-off and DIFC Regulation 10 readiness pilots, then expand into Saudi Arabia and GCC regulated financial sectors in Year 2, and EU AI Act enterprise deployments in Year 3.
+### [3:05 – 3:50] Dual-Metric Results & Radical Honesty
+> **Spoken:**
+"Rule one: never report attack success without utility, false positives and latency from the same run.
 
-I'm a 21-year-old solo builder here in Dubai, and I built the entire OffPolicy stack—the deterministic MCP proxy, the IFC product lattice, the Arabizi normalizer, the 120-case dataset, and the signed PDF evidence generator—because I believe the UAE shouldn't just adopt AI agents fast; it should set the global standard for confining them safely.
+Suite one is deterministic: 240 cases, 120 attacks, 120 benign twins, replayed against the sandbox, no live model. Attack success falls from 100 to 0 percent, utility holds at 100, false positives 0, P95 overhead 4.04 milliseconds.
 
-We're asking the Championship jury for recognition in **Best Business AI Agent** and warm introductions to 3–5 Chamber AI Hub builders ready to prove their agents are audit-ready. Thank you."
+Suite two is separate: a thirty-case live slice. Mistral Small: attacks 30 to 0 percent, but benign utility fell from 80 to 60, with 20 percent false positives. Qwen3: 25 to 0, utility steady at 80, also 20 percent false positives. Ten benign cases is a tiny sample, and errors were scored as false positives, so twenty percent is an upper bound. The OpenAI run failed on authentication, so it's not reported.
+
+Next step: a native Arabic linguistic review before I publish anything externally."
+
+---
+
+### [3:50 – 4:50] Three Strategic Bets
+> **Spoken:**
+"Three bets, stated as hypotheses.
+
+One, insurability. AIUC-1 is a new standard built around six pillars, paired with optional agent insurance. OffPolicy scores its own telemetry against those pillars and UAE frameworks, readiness only, never the Dubai AI Seal. No insurer has accepted this yet; that's my first validation target.
+
+Two, distribution. The Chamber AI Hub and Abu Dhabi's SME programme together reach roughly 397,000 companies on paper. No agreement exists. My plan is to be the security gate before agents are listed.
+
+Three, sovereign verification. OffPolicy runs offline with no API keys, and exports signed attestations containing hashes and aggregates only: no prompts, no Emirates IDs, no payloads. Ed25519 works today; post-quantum signing is a planned swap, not shipped."
+
+---
+
+### [4:50 – 5:25] Business Model
+> **Spoken:**
+"Two tiers. Builder at 1,500 to 3,500 dirhams monthly for Chamber startups. Enterprise at 180,000 to 450,000 yearly for DIFC and ADGM institutions and federal suppliers.
+
+Normal traffic uses zero model calls, so compute cost stays low; margins above ninety percent are my projection, not audited results. Competitors are English classifiers like Lakera, or pentest and advisory players like Lyrie and Wiqayah. OffPolicy confines tool calls at runtime and proves it."
+
+---
+
+### [5:25 – 6:00] Roadmap & Ask
+> **Spoken:**
+"Next twelve months: native Arabic review, shared revocation for scaling, and design-partner pilots. Then Saudi Arabia and the Gulf, then the EU.
+
+I'm a 21-year-old solo builder in Dubai. I built the proxy, the information-flow lattice, the Arabizi normalizer, the dataset and the evidence generator, because the UAE shouldn't just adopt agents fast, it should set the standard for confining them.
+
+I'm asking the jury for Best Business AI Agent, and introductions to three to five Chamber AI Hub builders. Thank you."

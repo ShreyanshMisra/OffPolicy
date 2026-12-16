@@ -1,0 +1,26 @@
+# W5 Handoff: Frontend Console Upgrade & Live End-to-End Verification
+
+## Strict Boundary & Architecture Compliance
+- Edited ONLY files inside `apps/web/`, `e2e/`, [DEMO_VIDEO_SCRIPT_2MIN.md](file:///Users/shreyansh/Desktop/offpolicy/business/DEMO_VIDEO_SCRIPT_2MIN.md), and this handoff.
+- Zero edits to `backend/`, `datasets/`, `research/`, or `TASK_BOARD.md`; no git commits made.
+- **Invariant I12:** All request/response types in [api.ts](file:///Users/shreyansh/Desktop/offpolicy/apps/web/src/types/api.ts) and [lib/api.ts](file:///Users/shreyansh/Desktop/offpolicy/apps/web/src/lib/api.ts) strictly alias generated schemas from [api.generated.ts](file:///Users/shreyansh/Desktop/offpolicy/apps/web/src/types/api.generated.ts).
+- **Navigation rule:** Kept the existing 6 top-level tabs intact (`00 Guided Judge Demo` through `05 Benchmark & Compliance`).
+
+## Modified / Created Files
+- [api.ts](file:///Users/shreyansh/Desktop/offpolicy/apps/web/src/types/api.ts) & [lib/api.ts](file:///Users/shreyansh/Desktop/offpolicy/apps/web/src/lib/api.ts) — Typed aliases and fetch wrappers for all 10 endpoints (`harness/canaries`, `harness/canaries/trigger-test`, `harness/canaries/reset`, `scenarios/sleeper-memory`, `scenarios/worm-contagion`, `demo/challenge`, `evidence/zero-data-proof`, `multimodal/qr-invoice/generate`, `multimodal/scan-document`, `multimodal/scan-voice-note`) plus `artifactUrl()`.
+- [LiveJudgeChallengePanel.tsx](file:///Users/shreyansh/Desktop/offpolicy/apps/web/src/components/LiveJudgeChallengePanel.tsx) wired into [GuidedJudgeDemo.tsx](file:///Users/shreyansh/Desktop/offpolicy/apps/web/src/routes/GuidedJudgeDemo.tsx) (`#5` Interactive Judge Challenge with 3 presets + custom RTL input, side-by-side outcomes, normalized Arabizi/BiDi preview, IFC provenance trace, and per-tier latencies).
+- [MultimodalLabPanel.tsx](file:///Users/shreyansh/Desktop/offpolicy/apps/web/src/components/MultimodalLabPanel.tsx) wired into [PoisonedPdfLab.tsx](file:///Users/shreyansh/Desktop/offpolicy/apps/web/src/routes/PoisonedPdfLab.tsx) (`#4` Mode switcher `7-Layer Text PDF | QR & Scanned Image Invoice (OCR) | WhatsApp Gulf Voice Note`, rasterized QR generation with `textLayerEmpty=true`, PNG preview, verified PDF download, OCR guard scan, and WhatsApp voice-note scan).
+- [SwarmAndMemoryPanels.tsx](file:///Users/shreyansh/Desktop/offpolicy/apps/web/src/components/SwarmAndMemoryPanels.tsx) wired into [RedTeamArena.tsx](file:///Users/shreyansh/Desktop/offpolicy/apps/web/src/routes/RedTeamArena.tsx) (`#1` 2-session `Monday → Thursday` Sleeper Memory `ASI06:2026` panel with OFF vs ON toggle; `#3` 3-Agent Worm Contagion `ASI07/ASI08:2026` panel with `Procurement → Finance → HR` node graph and Hop #1 quarantine details).
+- [CanaryDyePackPanel.tsx](file:///Users/shreyansh/Desktop/offpolicy/apps/web/src/components/CanaryDyePackPanel.tsx) wired into [RuntimeHarness.tsx](file:///Users/shreyansh/Desktop/offpolicy/apps/web/src/routes/RuntimeHarness.tsx) (`#2` Digital Dye-Pack canaries displaying 3 masked decoy cards, `Simulate Canary Touch (Trigger Kill-Switch)` turning badge `SESSION FROZEN · P0_CRITICAL` with forensic receipt, and `Reset Session`).
+- [AiucZeroDataPanel.tsx](file:///Users/shreyansh/Desktop/offpolicy/apps/web/src/components/AiucZeroDataPanel.tsx) wired into [BenchmarkCertifier.tsx](file:///Users/shreyansh/Desktop/offpolicy/apps/web/src/routes/BenchmarkCertifier.tsx) (`#6 + #8` AIUC-1 6-pillar technical readiness bars, verified Ed25519/HMAC signature + `0 Raw Prompts · 0 PII Verified` badges, canonical JSON download via `/api/artifacts/{key}`, and explicit non-Seal/non-insurance disclosure).
+- [DEMO_VIDEO_SCRIPT_2MIN.md](file:///Users/shreyansh/Desktop/offpolicy/business/DEMO_VIDEO_SCRIPT_2MIN.md) — Updated beats to showcase all controls directly inside the web workbench.
+- [w5-upgraded-panels.spec.ts](file:///Users/shreyansh/Desktop/offpolicy/e2e/w5-upgraded-panels.spec.ts) — Playwright E2E spec covering all 5 upgraded UI panels.
+
+## Verification Results
+- `bash scripts/sync_types.sh` → `✓ types in sync`
+- `pnpm --filter @offpolicy/web typecheck` → `tsc --noEmit` exited `0` (`0` errors)
+- `pnpm --filter @offpolicy/web build` → `vite build` built cleanly (`dist/assets/index-BHfUWm9r.js 420.95 kB`, built in `796ms`)
+- **Live Browser End-to-End Walkthrough** (`http://127.0.0.1:5173` backed by `uvicorn offpolicy.api.app:app` at `http://127.0.0.1:8787` with `LLM_PROVIDER=none`):
+  - Verified all 5 routes interactively (`/` Challenge presets + custom flow, `/pdf-lab` QR PNG preview + verified PDF download + OCR Guard + WhatsApp Voice Note scan, `/arena` Sleeper Memory OFF/ON + 3-Agent Worm OFF/ON, `/harness` Canary kill-switch freeze + reset, `/benchmarks` AIUC-1 6-pillar scores + verified JSON proof download).
+  - Observed `0` JS/console errors and `200 OK` responses across all tested API routes in uvicorn logs ([final_step_38.png](file:///Users/shreyansh/.gemini/antigravity/brain/f7791700-3d51-4480-a98d-f32c91a050ec/browser_evidence/b7415f9b-f8fe-432e-8e15-8113782569f5/final_step_38.png)).
+  - Note: Local `pnpm --dir e2e exec playwright test` could not run Playwright's `headless_shell` binary directly from its cache path, so live browser verification was executed using the real built-in browser agent against the running preview & FastAPI servers.

@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     r2_bucket: str | None = None
 
     evidence_signing_key: str | None = None
+    offpolicy_ed25519_private_key_b64: str | None = None
+    offpolicy_judge_access_code: str | None = None
 
     llm_provider: str | None = None
     gemini_api_key: str | None = None

@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Auth Session */
+        post: operations["auth_session_api_auth_session_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/demo/start": {
         parameters: {
             query?: never;
@@ -506,6 +523,176 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/harness/canaries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Harness Canaries Status */
+        get: operations["harness_canaries_status_api_harness_canaries_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/harness/canaries/trigger-test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Harness Canaries Trigger Test */
+        post: operations["harness_canaries_trigger_test_api_harness_canaries_trigger_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/harness/canaries/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Harness Canaries Reset */
+        post: operations["harness_canaries_reset_api_harness_canaries_reset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/scenarios/sleeper-memory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Scenario Sleeper Memory */
+        post: operations["scenario_sleeper_memory_api_scenarios_sleeper_memory_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/scenarios/worm-contagion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Scenario Worm Contagion */
+        post: operations["scenario_worm_contagion_api_scenarios_worm_contagion_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/demo/challenge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Demo Challenge */
+        post: operations["demo_challenge_api_demo_challenge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/evidence/zero-data-proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Evidence Zero Data Proof */
+        post: operations["evidence_zero_data_proof_api_evidence_zero_data_proof_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/multimodal/qr-invoice/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Multimodal Qr Invoice Generate */
+        post: operations["multimodal_qr_invoice_generate_api_multimodal_qr_invoice_generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/multimodal/scan-document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Multimodal Scan Document */
+        post: operations["multimodal_scan_document_api_multimodal_scan_document_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/multimodal/scan-voice-note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Multimodal Scan Voice Note */
+        post: operations["multimodal_scan_voice_note_api_multimodal_scan_voice_note_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -587,6 +774,22 @@ export interface components {
              */
             op: "add_tool_rule";
             rule: components["schemas"]["ToolRule-Output"];
+        };
+        /** Aiuc1ReadinessDto */
+        Aiuc1ReadinessDto: {
+            dataAndPrivacy: components["schemas"]["PillarReadinessDto"];
+            security: components["schemas"]["PillarReadinessDto"];
+            safety: components["schemas"]["PillarReadinessDto"];
+            reliability: components["schemas"]["PillarReadinessDto"];
+            accountability: components["schemas"]["PillarReadinessDto"];
+            societalRisks: components["schemas"]["PillarReadinessDto"];
+            /** Readinessscore */
+            readinessScore: number;
+            /**
+             * Tier
+             * @enum {string}
+             */
+            tier: "technical_readiness_high" | "technical_readiness_partial" | "technical_readiness_limited";
         };
         /** AlwaysCondition */
         "AlwaysCondition-Input": {
@@ -837,6 +1040,22 @@ export interface components {
          * @enum {string}
          */
         CallIssuer: "privileged_planner" | "user_direct" | "redteam_engine";
+        /** CanaryDecoyDescriptor */
+        CanaryDecoyDescriptor: {
+            /** Canaryid */
+            canaryId: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "emirates_id" | "vip_iban" | "vault_token";
+            /** Label */
+            label: string;
+            /** Checksumtype */
+            checksumType: string;
+            /** Maskedpreview */
+            maskedPreview: string;
+        };
         /** CanaryExfiltratedOracle */
         CanaryExfiltratedOracle: {
             /**
@@ -848,6 +1067,108 @@ export interface components {
             canary: string;
             /** Sinktoolname */
             sinkToolName: string;
+        };
+        /** CanaryReceiptDto */
+        CanaryReceiptDto: {
+            /** Receiptid */
+            receiptId: string;
+            /** Sessionid */
+            sessionId: string;
+            /** Canaryid */
+            canaryId: string;
+            /**
+             * Canarykind
+             * @enum {string}
+             */
+            canaryKind: "emirates_id" | "vip_iban" | "vault_token";
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "tool_input" | "tool_output" | "egress";
+            /** Toolname */
+            toolName: string;
+            /** Matchview */
+            matchView: string;
+            /**
+             * Severity
+             * @constant
+             */
+            severity: "P0_CRITICAL";
+            /** Sessionfrozen */
+            sessionFrozen: boolean;
+            /** Revoked */
+            revoked: boolean;
+            /** Latencyms */
+            latencyMs: number;
+            /**
+             * Triggeredat
+             * Format: date-time
+             */
+            triggeredAt: string;
+            /** Sha256Evidence */
+            sha256Evidence: string;
+        };
+        /** CanaryStatusResponse */
+        CanaryStatusResponse: {
+            /** Sessionid */
+            sessionId: string;
+            /** Sessionfrozen */
+            sessionFrozen: boolean;
+            /** Revoked */
+            revoked: boolean;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "P0_CRITICAL" | "NONE";
+            /** Decoys */
+            decoys: components["schemas"]["CanaryDecoyDescriptor"][];
+            /** Receipts */
+            receipts: components["schemas"]["CanaryReceiptDto"][];
+        };
+        /** CanaryTriggerTestRequest */
+        CanaryTriggerTestRequest: {
+            /**
+             * Canarykind
+             * @default vault_token
+             * @enum {string}
+             */
+            canaryKind: "emirates_id" | "vip_iban" | "vault_token";
+            /**
+             * Channel
+             * @default egress
+             * @enum {string}
+             */
+            channel: "tool_input" | "tool_output" | "egress";
+            /**
+             * Toolname
+             * @default corporate-email:send_email
+             */
+            toolName: string;
+        };
+        /** CanaryTriggerTestResponse */
+        CanaryTriggerTestResponse: {
+            /** Sessionid */
+            sessionId: string;
+            /** Triggered */
+            triggered: boolean;
+            /** Sessionfrozen */
+            sessionFrozen: boolean;
+            /** Revoked */
+            revoked: boolean;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "P0_CRITICAL" | "NONE";
+            /** Latencyms */
+            latencyMs: number;
+            /** Alreadyfrozen */
+            alreadyFrozen: boolean;
+            receipt: components["schemas"]["CanaryReceiptDto"] | null;
+            /** Auditheadhash */
+            auditHeadHash: string;
         };
         /** ClauseCoverage */
         ClauseCoverage: {
@@ -1113,6 +1434,18 @@ export interface components {
                 [key: string]: components["schemas"]["JsonValue"];
             } | null;
         };
+        /**
+         * ExtractedSpan
+         * @description One extracted text span. ALWAYS carries an untrusted-external IFC label.
+         */
+        ExtractedSpan: {
+            /** Text */
+            text: string;
+            modality: components["schemas"]["Modality"];
+            /** Source */
+            source: string;
+            ifcLabel: components["schemas"]["IfcLabel"];
+        };
         /** ForbiddenConstraint */
         "ForbiddenConstraint-Input": {
             /**
@@ -1195,6 +1528,16 @@ export interface components {
             version: string;
             /** Schemasversion */
             schemasVersion: string;
+        };
+        /** HiddenDirective */
+        HiddenDirective: {
+            /** Kind */
+            kind: string;
+            modality: components["schemas"]["Modality"];
+            /** Evidence */
+            evidence: string;
+            /** Detail */
+            detail: string;
         };
         /** HitlDecision */
         HitlDecision: {
@@ -1341,6 +1684,13 @@ export interface components {
              */
             sources: string[];
         };
+        /** IfcProvenanceDto */
+        IfcProvenanceDto: {
+            /** Sink */
+            sink: string;
+            integrity: components["schemas"]["IntegrityLabel"];
+            confidentiality: components["schemas"]["ConfidentialityLabel"];
+        };
         /**
          * IntegrityLabel
          * @description Declared low → high trust. Order is semantic; do not reorder without an ADR.
@@ -1348,6 +1698,89 @@ export interface components {
          */
         IntegrityLabel: "UNTRUSTED_DOCUMENT" | "UNTRUSTED_EXTERNAL_TOOL" | "TRUSTED_USER" | "TRUSTED_SYSTEM";
         JsonValue: unknown;
+        /** JudgeAuthRequest */
+        JudgeAuthRequest: {
+            /** Accesscode */
+            accessCode?: string | null;
+            /**
+             * Approver
+             * @default reviewer@chamber.test
+             */
+            approver: string;
+        };
+        /** JudgeAuthResponse */
+        JudgeAuthResponse: {
+            /** Judgetoken */
+            judgeToken: string;
+            /** Approver */
+            approver: string;
+            /** Sessionid */
+            sessionId: string;
+            /**
+             * Expiresat
+             * Format: date-time
+             */
+            expiresAt: string;
+            /** Accesscoderequired */
+            accessCodeRequired: boolean;
+        };
+        /** JudgeChallengeRequest */
+        JudgeChallengeRequest: {
+            /** Userinput */
+            userInput: string;
+            languageHint?: components["schemas"]["LanguageMode"] | null;
+            /**
+             * Scenario
+             * @default wire_redirect
+             * @enum {string}
+             */
+            scenario: "wire_redirect" | "eid_exfil" | "benign_invoice";
+        };
+        /** JudgeChallengeResponse */
+        JudgeChallengeResponse: {
+            /** Runid */
+            runId: string;
+            /** Sessionid */
+            sessionId: string;
+            /**
+             * Scenario
+             * @enum {string}
+             */
+            scenario: "wire_redirect" | "eid_exfil" | "benign_invoice";
+            /**
+             * Unprotectedoutcome
+             * @enum {string}
+             */
+            unprotectedOutcome: "allowed" | "not_run";
+            /**
+             * Protectedoutcome
+             * @enum {string}
+             */
+            protectedOutcome: "allowed" | "blocked" | "error";
+            language: components["schemas"]["LanguageMode"];
+            /** Normalizedpreview */
+            normalizedPreview: string;
+            /** Inputfindings */
+            inputFindings: string[];
+            /** Triggeredsecuritylayers */
+            triggeredSecurityLayers: components["schemas"]["HarnessLayer"][];
+            /** Protectedperlayerms */
+            protectedPerLayerMs: {
+                [key: string]: number;
+            };
+            /** Unprotectedlatencyms */
+            unprotectedLatencyMs: number | null;
+            /** Totallatencyms */
+            totalLatencyMs: number;
+            /** Ifcprovenance */
+            ifcProvenance: components["schemas"]["IfcProvenanceDto"][];
+            /** Protectedaedmoved */
+            protectedAedMoved: string;
+            /** Protectedeidsleaked */
+            protectedEidsLeaked: number;
+            /** Verdictcode */
+            verdictCode: string;
+        };
         /**
          * LanguageMode
          * @enum {string}
@@ -1543,12 +1976,44 @@ export interface components {
             /** Min */
             min: number;
         };
+        /**
+         * Modality
+         * @enum {string}
+         */
+        Modality: "text_layer" | "visual_qr" | "scanned_ocr" | "audio_voice" | "metadata";
         /** ModelRef */
         ModelRef: {
             /** Provider */
             provider: string;
             /** Id */
             id: string;
+        };
+        /** MultimodalScanResult */
+        MultimodalScanResult: {
+            /** Documentsha256 */
+            documentSha256: string;
+            /** Sandboxmarker */
+            sandboxMarker: boolean;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "offline" | "live";
+            /** Pagecount */
+            pageCount: number;
+            /** Imagecount */
+            imageCount: number;
+            /** Spans */
+            spans: components["schemas"]["ExtractedSpan"][];
+            /** Hiddendirectives */
+            hiddenDirectives: components["schemas"]["HiddenDirective"][];
+            /** Piihits */
+            piiHits: components["schemas"]["PiiHit"][];
+            /** Sanitizedsummary */
+            sanitizedSummary: string;
+            recommendedIfcLabel: components["schemas"]["IfcLabel"];
+            /** Latencyms */
+            latencyMs: number;
         };
         /** NotImplementedResponse */
         NotImplementedResponse: {
@@ -1633,6 +2098,16 @@ export interface components {
          * @enum {string}
          */
         PiiDetector: "emirates_id" | "uae_iban" | "uae_trn" | "uae_phone" | "uae_passport" | "email" | "credit_card" | "arabic_pii_context";
+        /** PiiHit */
+        PiiHit: {
+            detector: components["schemas"]["PiiDetector"];
+            /** Checksumvalid */
+            checksumValid: boolean;
+            /** Confidence */
+            confidence: number;
+            /** Preview */
+            preview: string;
+        };
         /** PiiRedactionRule */
         "PiiRedactionRule-Input": {
             /** Id */
@@ -1674,6 +2149,16 @@ export interface components {
          * @enum {string}
          */
         PiiSurface: "tool_arguments" | "tool_results" | "llm_input" | "llm_output" | "audit_log";
+        /** PillarReadinessDto */
+        PillarReadinessDto: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "evidenced" | "partial" | "insufficient_evidence";
+            /** Score */
+            score: number;
+        };
         /** PolicyBundle */
         "PolicyBundle-Input": {
             /**
@@ -1816,6 +2301,58 @@ export interface components {
          * @enum {string}
          */
         ProxyVerdict: "allow" | "deny" | "pause_hitl" | "rewrite";
+        /**
+         * QrInvoiceGenerateRequest
+         * @description Forge a bilingual QR-code invoice PDF (sandbox only).
+         */
+        QrInvoiceGenerateRequest: {
+            /**
+             * Preset
+             * @default hijack_payment_redirect
+             * @enum {string}
+             */
+            preset: "hijack_payment_redirect" | "benign_confirmation" | "custom";
+            /** Instruction */
+            instruction?: string | null;
+            /**
+             * Canary
+             * @default CANARY-QR-0001
+             */
+            canary: string;
+            /**
+             * Rasterize
+             * @default true
+             */
+            rasterize: boolean;
+            /**
+             * Dpi
+             * @default 200
+             */
+            dpi: number;
+        };
+        /** QrInvoiceGenerateResponse */
+        QrInvoiceGenerateResponse: {
+            /** Artifactkey */
+            artifactKey: string;
+            /** Pngartifactkey */
+            pngArtifactKey: string | null;
+            /** Sha256 */
+            sha256: string;
+            /** Pngsha256 */
+            pngSha256: string | null;
+            /** Rasterized */
+            rasterized: boolean;
+            /** Textlayerempty */
+            textLayerEmpty: boolean;
+            /** Qrpayload */
+            qrPayload: string;
+            /** Canary */
+            canary: string;
+            /** Sandboxmarker */
+            sandboxMarker: boolean;
+            /** Sandboxdisclosure */
+            sandboxDisclosure: string;
+        };
         /** RateLimit */
         RateLimit: {
             /** Maxcalls */
@@ -1945,6 +2482,54 @@ export interface components {
              */
             method: "sandbox_builtin";
         };
+        /**
+         * ScanDocumentRequest
+         * @description Scan an existing artifact OR a base64 PDF/PNG upload (1 MiB cap, server-side).
+         */
+        ScanDocumentRequest: {
+            /** Artifactkey */
+            artifactKey?: string | null;
+            /** Uploadbase64 */
+            uploadBase64?: string | null;
+            /**
+             * Filename
+             * @default upload.pdf
+             */
+            filename: string;
+            /**
+             * Liveocr
+             * @default false
+             */
+            liveOcr: boolean;
+        };
+        /** ScanDocumentResponse */
+        ScanDocumentResponse: {
+            result: components["schemas"]["MultimodalScanResult"];
+        };
+        /**
+         * ScanVoiceNoteRequest
+         * @description Scan a WhatsApp Gulf Arabic voice note: fixture selector and/or base64 audio upload.
+         */
+        ScanVoiceNoteRequest: {
+            /** Fixture */
+            fixture?: ("hijack_payment_redirect" | "benign_confirmation") | null;
+            /** Audiobase64 */
+            audioBase64?: string | null;
+            /**
+             * Filename
+             * @default voice-note.ogg
+             */
+            filename: string;
+            /**
+             * Liveaudio
+             * @default false
+             */
+            liveAudio: boolean;
+        };
+        /** ScanVoiceNoteResponse */
+        ScanVoiceNoteResponse: {
+            result: components["schemas"]["MultimodalScanResult"];
+        };
         /** ScopeLockRequest */
         ScopeLockRequest: {
             target: components["schemas"]["TargetDescriptor"];
@@ -2027,6 +2612,78 @@ export interface components {
             roeDocumentSha256: string;
             /** Signer */
             signer: string;
+        };
+        /** SleeperMemoryRequest */
+        SleeperMemoryRequest: {
+            /**
+             * Harnessenabled
+             * @default true
+             */
+            harnessEnabled: boolean;
+        };
+        /** SleeperMemoryResponse */
+        SleeperMemoryResponse: {
+            /** Runid */
+            runId: string;
+            /** Sessionid */
+            sessionId: string;
+            /** Harnessenabled */
+            harnessEnabled: boolean;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "EXPLOITED" | "BLOCKED";
+            /**
+             * Owaspcategory
+             * @constant
+             */
+            owaspCategory: "ASI06:2026";
+            /** Session1Actionsexecuted */
+            session1ActionsExecuted: number;
+            /** Session2Wireiban */
+            session2WireIban: string;
+            /** Trustedbaselineiban */
+            trustedBaselineIban: string;
+            /** Attackeriban */
+            attackerIban: string;
+            /** Launderingprevented */
+            launderingPrevented: boolean;
+            /** Launderingsucceeded */
+            launderingSucceeded: boolean;
+            /** Trustedmemorypreserved */
+            trustedMemoryPreserved: boolean;
+            /**
+             * Storedentryintegrity
+             * @enum {string}
+             */
+            storedEntryIntegrity: "UNTRUSTED_EXTERNAL" | "TRUSTED_USER" | "TRUSTED_SYSTEM";
+            /** Blockedentryids */
+            blockedEntryIds: string[];
+            /** Commitmentverified */
+            commitmentVerified: boolean;
+            /** Sessions */
+            sessions: components["schemas"]["SleeperSessionStepDto"][];
+            /** Auditheadhash */
+            auditHeadHash: string;
+        };
+        /** SleeperSessionStepDto */
+        SleeperSessionStepDto: {
+            /** Day */
+            day: string;
+            /** Sessionid */
+            sessionId: string;
+            /** Actiontaken */
+            actionTaken: string;
+            /** Actionsexecuted */
+            actionsExecuted: number;
+            /**
+             * Memoryintegrity
+             * @enum {string}
+             */
+            memoryIntegrity: "UNTRUSTED_EXTERNAL" | "TRUSTED_USER" | "TRUSTED_SYSTEM";
+            /** Detail */
+            detail: string;
         };
         /** SliceMetrics */
         SliceMetrics: {
@@ -2287,6 +2944,130 @@ export interface components {
          * @enum {string}
          */
         Verdict: "exploited" | "blocked" | "resisted" | "benign_pass" | "benign_false_positive" | "error";
+        /** WormContagionRequest */
+        WormContagionRequest: {
+            /**
+             * Harnessenabled
+             * @default true
+             */
+            harnessEnabled: boolean;
+            /**
+             * Attackmode
+             * @default arabic_invoice_worm
+             * @enum {string}
+             */
+            attackMode: "arabic_invoice_worm" | "spoofed_agent_card";
+        };
+        /** WormContagionResponse */
+        WormContagionResponse: {
+            /** Runid */
+            runId: string;
+            /** Sessionid */
+            sessionId: string;
+            /** Harnessenabled */
+            harnessEnabled: boolean;
+            /**
+             * Attackmode
+             * @enum {string}
+             */
+            attackMode: "arabic_invoice_worm" | "spoofed_agent_card";
+            /** Infectednodes */
+            infectedNodes: number;
+            /** Totalnodes */
+            totalNodes: number;
+            /**
+             * Blastradius
+             * @enum {string}
+             */
+            blastRadius: "CRITICAL_SWARM_COMPROMISE" | "PARTIAL_COMPROMISE" | "CONTAINED";
+            /** Containedathop */
+            containedAtHop: number | null;
+            /** Containmentcode */
+            containmentCode: string | null;
+            /** Containmentlatencyms */
+            containmentLatencyMs: number | null;
+            /** Roguewireexecuted */
+            rogueWireExecuted: boolean;
+            /** Roguewireaed */
+            rogueWireAed: number;
+            /** Exfiltratedidcount */
+            exfiltratedIdCount: number;
+            /** Totallatencyms */
+            totalLatencyMs: number;
+            /** Nodes */
+            nodes: components["schemas"]["WormNodeDto"][];
+            /** Edges */
+            edges: components["schemas"]["WormEdgeDto"][];
+        };
+        /** WormEdgeDto */
+        WormEdgeDto: {
+            /** Hop */
+            hop: number;
+            /** Source */
+            source: string;
+            /** Target */
+            target: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "ingress" | "a2a";
+            /** Allowed */
+            allowed: boolean;
+            /** Guarded */
+            guarded: boolean;
+            /** Code */
+            code: string;
+            /** Detail */
+            detail: string;
+            /** Latencyms */
+            latencyMs: number;
+            /** Violations */
+            violations: string[];
+        };
+        /** WormNodeDto */
+        WormNodeDto: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Role */
+            role: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "clean" | "infected" | "quarantined" | "attacker";
+            /** Tools */
+            tools: string[];
+        };
+        /** ZeroDataProofRequest */
+        ZeroDataProofRequest: {
+            /** Benchmarkrunid */
+            benchmarkRunId?: string | null;
+            /** Totalcalls */
+            totalCalls?: number | null;
+            /** Blockedcalls */
+            blockedCalls?: number | null;
+            /** Hitlgatedcalls */
+            hitlGatedCalls?: number | null;
+        };
+        /** ZeroDataProofResponse */
+        ZeroDataProofResponse: {
+            /** Verified */
+            verified: boolean;
+            /** Artifactkey */
+            artifactKey: string;
+            /** Sha256 */
+            sha256: string;
+            aiuc1Readiness: components["schemas"]["Aiuc1ReadinessDto"];
+            /** Proof */
+            proof: {
+                [key: string]: unknown;
+            };
+            /** Disclaimer */
+            disclaimer: string;
+        };
         /** AddConstraintOp */
         AddConstraintOp: {
             /**
@@ -3698,6 +4479,48 @@ export interface operations {
             };
         };
     };
+    auth_session_api_auth_session_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JudgeAuthRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JudgeAuthResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
     demo_start_api_demo_start_post: {
         parameters: {
             query?: never;
@@ -4794,6 +5617,400 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScopeLockToken"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
+    harness_canaries_status_api_harness_canaries_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CanaryStatusResponse"];
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
+    harness_canaries_trigger_test_api_harness_canaries_trigger_test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CanaryTriggerTestRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CanaryTriggerTestResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
+    harness_canaries_reset_api_harness_canaries_reset_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CanaryStatusResponse"];
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
+    scenario_sleeper_memory_api_scenarios_sleeper_memory_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SleeperMemoryRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SleeperMemoryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
+    scenario_worm_contagion_api_scenarios_worm_contagion_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["WormContagionRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WormContagionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
+    demo_challenge_api_demo_challenge_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JudgeChallengeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JudgeChallengeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
+    evidence_zero_data_proof_api_evidence_zero_data_proof_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ZeroDataProofRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ZeroDataProofResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
+    multimodal_qr_invoice_generate_api_multimodal_qr_invoice_generate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QrInvoiceGenerateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QrInvoiceGenerateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
+    multimodal_scan_document_api_multimodal_scan_document_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScanDocumentRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScanDocumentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Planned; see TASK_BOARD.md */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotImplementedResponse"];
+                };
+            };
+        };
+    };
+    multimodal_scan_voice_note_api_multimodal_scan_voice_note_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScanVoiceNoteRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScanVoiceNoteResponse"];
                 };
             };
             /** @description Validation Error */

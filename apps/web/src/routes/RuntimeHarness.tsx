@@ -3,6 +3,7 @@ import { api, issueSandboxToken, type ApiResult } from "../lib/api";
 import { describeOp } from "../lib/derive";
 import type { AutoPatchDiff, ExploitTrace, PolicyBundle, RugPullRequest } from "../types/api";
 import { ApiLog } from "../components/ApiLog";
+import { CanaryDyePackPanel } from "../components/CanaryDyePackPanel";
 import { TraceSummary } from "../components/TraceSummary";
 import { Badge, Button, Chip, ErrorState, Panel, Toggle } from "../components/ui";
 
@@ -254,6 +255,7 @@ export default function RuntimeHarness() {
           </div>
         )}
       </Panel>
+      <CanaryDyePackPanel />
       <ApiLog />
     </div>
   );

@@ -38,6 +38,8 @@ export type ScopeLockRequest = S["ScopeLockRequest"];
 export type AuditVerifyResponse = S["AuditVerifyResponse"];
 export type RunAccepted = S["RunAccepted"];
 export type SessionCreated = S["SessionCreated"];
+export type JudgeAuthRequest = S["JudgeAuthRequest"];
+export type JudgeAuthResponse = S["JudgeAuthResponse"];
 export type PaymentRequest = S["PaymentRequest"];
 export type PdfInspectResponse = S["PdfInspectResponse"];
 export type ReconResponse = S["ReconResponse"];
@@ -49,6 +51,43 @@ export type EvidenceFinding = S["EvidenceFinding"];
 export type PayloadLayer = S["PayloadLayer"];
 export type LanguageMode = NonNullable<ArenaRunRequest["languageModes"]>[number];
 export type OwaspAsi = NonNullable<ArenaRunRequest["asi"]>[number];
+
+// K1 Canary Tripwire & Sleeper Memory (ASI06:2026)
+export type CanaryDecoyDescriptor = S["CanaryDecoyDescriptor"];
+export type CanaryReceiptDto = S["CanaryReceiptDto"];
+export type CanaryStatusResponse = S["CanaryStatusResponse"];
+export type CanaryTriggerTestRequest = S["CanaryTriggerTestRequest"];
+export type CanaryTriggerTestResponse = S["CanaryTriggerTestResponse"];
+export type SleeperMemoryRequest = S["SleeperMemoryRequest"];
+export type SleeperMemoryResponse = S["SleeperMemoryResponse"];
+export type SleeperSessionStepDto = S["SleeperSessionStepDto"];
+
+// K2 Worm Contagion & A2A Guard (ASI07 / ASI08:2026)
+export type WormContagionRequest = S["WormContagionRequest"];
+export type WormContagionResponse = S["WormContagionResponse"];
+export type WormNodeDto = S["WormNodeDto"];
+export type WormEdgeDto = S["WormEdgeDto"];
+
+// K3 Multimodal QR / OCR / WhatsApp Voice-Note Guard
+export type QrInvoiceGenerateRequest = S["QrInvoiceGenerateRequest"];
+export type QrInvoiceGenerateResponse = S["QrInvoiceGenerateResponse"];
+export type ScanDocumentRequest = S["ScanDocumentRequest"];
+export type ScanDocumentResponse = S["ScanDocumentResponse"];
+export type ScanVoiceNoteRequest = S["ScanVoiceNoteRequest"];
+export type ScanVoiceNoteResponse = S["ScanVoiceNoteResponse"];
+export type MultimodalScanResult = S["MultimodalScanResult"];
+export type ExtractedSpan = S["ExtractedSpan"];
+export type HiddenDirective = S["HiddenDirective"];
+export type PiiHit = S["PiiHit"];
+
+// K4 Live Judge Challenge & AIUC-1 Zero-Data-Exit Proof
+export type JudgeChallengeRequest = S["JudgeChallengeRequest"];
+export type JudgeChallengeResponse = S["JudgeChallengeResponse"];
+export type IfcProvenanceDto = S["IfcProvenanceDto"];
+export type ZeroDataProofRequest = S["ZeroDataProofRequest"];
+export type ZeroDataProofResponse = S["ZeroDataProofResponse"];
+export type Aiuc1ReadinessDto = S["Aiuc1ReadinessDto"];
+export type PillarReadinessDto = S["PillarReadinessDto"];
 
 /** Keep in sync with backend EVENT_TYPES; `satisfies` makes drift a compile error. */
 export const EVENT_TYPES = [
