@@ -41,7 +41,7 @@ typecheck: ## mypy --strict (backend) + tsc (web)
 sync-types: ## Pydantic → docs/api/openapi.json → apps/web/src/types/api.generated.ts
 	./scripts/sync_types.sh
 
-check: lint typecheck test ## Everything CI runs (plus sync-types --check)
+check: lint typecheck test ## All checks: lint, types, tests, sync-types --check
 	./scripts/sync_types.sh --check
 
 bench: ## Run benchmark CLI
