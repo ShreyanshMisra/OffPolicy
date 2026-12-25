@@ -3,6 +3,7 @@
 #   apps/web  TypeScript (pnpm) — React 19 + Vite + Tailwind v4
 .DEFAULT_GOAL := help
 UV := uv --directory backend
+PYTEST_WORKERS ?= 4
 
 .PHONY: help install dev dev-api dev-web test lint format typecheck check sync-types bench clean
 
@@ -23,7 +24,7 @@ dev: ## Run API and web together
 	$(MAKE) -j2 dev-api dev-web
 
 test: ## Backend pytest (contracts, API, security invariants, dataset schema)
-	$(UV) run pytest
+	$(UV) run pytest -n $(PYTEST_WORKERS) --dist worksteal
 
 lint: ## ruff (backend)
 	$(UV) run ruff check .
@@ -40,7 +41,7 @@ typecheck: ## mypy --strict (backend) + tsc (web)
 sync-types: ## Pydantic → docs/api/openapi.json → apps/web/src/types/api.generated.ts
 	./scripts/sync_types.sh
 
-check: lint typecheck test ## Everything CI runs (plus sync-types --check)
+check: lint typecheck test ## All checks: lint, types, tests, sync-types --check
 	./scripts/sync_types.sh --check
 
 bench: ## Run benchmark CLI

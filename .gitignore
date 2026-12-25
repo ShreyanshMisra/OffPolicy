@@ -27,3 +27,15 @@ coverage/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Secrets, logs and local agent files
+*.pem
+*.key
+*.p8
+*.log
+.vercel/
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
+.codex/
+.playwright-mcp/

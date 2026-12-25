@@ -70,7 +70,7 @@ apps/web     → HTTP/SSE to api + generated types only. Never mirrors backend l
 ## 5. Coding standards
 
 **Python (backend):**
-- Python 3.12, `uv` only (`uv add <pkg>`; never `pip install`). Heavy/optional deps go in `[project.optional-dependencies]` extras (`nlp`, `ml`, `llm`, `turso`, `r2`), and the default path must work without them.
+- Python 3.12, `uv` only (`uv --directory backend add <pkg>`; never `pip install`). Heavy/optional deps go in `[project.optional-dependencies]` extras (`nlp`, `ml`, `llm`, `turso`, `r2`), and the default path must work without them.
 - `mypy --strict` and `ruff` clean (`make lint typecheck`). No `Any` in public signatures except JSON payloads (`JsonObject`). No bare `# type: ignore`; give a code and a reason.
 - Validate at every trust boundary with a `schemas` model (HTTP bodies, MCP messages, LLM JSON output, dataset records, env via `pydantic-settings`).
 - Pure functions for anything deterministic (sanitizer, normalizer, PII, policy evaluation, hashing). No hidden I/O; pass a clock instead of calling `datetime.now()` inside.
@@ -94,8 +94,8 @@ apps/web     → HTTP/SSE to api + generated types only. Never mirrors backend l
 
 ## 7. Test requirements
 
-- `make check` (ruff + mypy + tsc + pytest + sync-types --check) must pass before handoff. Paste the summary lines.
-- Every task converts its `TODO Txx` entries in `backend/tests/test_invariants.py` into real tests.
+- `make check` (ruff + mypy + tsc + pytest + sync-types --check) must pass before handoff. There is no CI, so this is the only gate. Paste the summary lines.
+- A task that touches an invariant in section 3 adds a test for it in `backend/tests/test_invariants.py`.
 - Deterministic modules (T03, T04, T05, T08, T09, T17, T19): ≥90% branch coverage with adversarial cases (mixed scripts, Arabic-Indic digits, nested BiDi, empty/huge input). Use `hypothesis` for property tests where useful.
 - Anything that calls an LLM must have a fixture-replay test that runs with `LLM_PROVIDER=none`.
 
