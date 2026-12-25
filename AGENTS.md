@@ -70,7 +70,7 @@ apps/web     → HTTP/SSE to api + generated types only. Never mirrors backend l
 ## 5. Coding standards
 
 **Python (backend):**
-- Python 3.12, `uv` only (`uv add <pkg>`; never `pip install`). Heavy/optional deps go in `[project.optional-dependencies]` extras (`nlp`, `ml`, `llm`, `turso`, `r2`), and the default path must work without them.
+- Python 3.12, `uv` only (`uv --directory backend add <pkg>`; never `pip install`). Heavy/optional deps go in `[project.optional-dependencies]` extras (`nlp`, `ml`, `llm`, `turso`, `r2`), and the default path must work without them.
 - `mypy --strict` and `ruff` clean (`make lint typecheck`). No `Any` in public signatures except JSON payloads (`JsonObject`). No bare `# type: ignore`; give a code and a reason.
 - Validate at every trust boundary with a `schemas` model (HTTP bodies, MCP messages, LLM JSON output, dataset records, env via `pydantic-settings`).
 - Pure functions for anything deterministic (sanitizer, normalizer, PII, policy evaluation, hashing). No hidden I/O; pass a clock instead of calling `datetime.now()` inside.
